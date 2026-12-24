@@ -1,0 +1,65 @@
+{
+  "packs": [
+    "A",
+    "B"
+  ],
+  "slip": {
+    "id": "Sami",
+    "max": 3
+  },
+  "cues": [
+    {
+      "id": "Mira",
+      "start": 0,
+      "end": 5,
+      "enter": "L",
+      "exit": "L",
+      "allowed": [
+        "A"
+      ]
+    },
+    {
+      "id": "June",
+      "start": 4,
+      "end": 8,
+      "enter": "L",
+      "exit": "R",
+      "allowed": [
+        "A",
+        "B"
+      ]
+    },
+    {
+      "id": "Sami",
+      "start": 11,
+      "end": 15,
+      "enter": "L",
+      "exit": "R",
+      "allowed": [
+        "B"
+      ]
+    },
+    {
+      "id": "Yara",
+      "start": 14,
+      "end": 18,
+      "enter": "R",
+      "exit": "L",
+      "allowed": [
+        "A",
+        "B"
+      ]
+    },
+    {
+      "id": "Nico",
+      "start": 20,
+      "end": 22,
+      "enter": "L",
+      "exit": "L",
+      "allowed": [
+        "A",
+        "B"
+      ]
+    }
+  ]
+}
