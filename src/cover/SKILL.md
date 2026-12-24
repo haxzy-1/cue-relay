@@ -1,0 +1,2 @@
+Relaycover · substitutions
+Treat a named cue as fixed unless the desk explicitly authorizes a slip. Shift the whole interval, never shorten it. Try zero first, then each positive whole minute through the authorized limit. Recheck all later cues. A failure explanation must identify a set of cues that cannot share the available packs. Confirm that dropping any cue from that set restores feasibility. Report any change as a proposal, never as approval.
