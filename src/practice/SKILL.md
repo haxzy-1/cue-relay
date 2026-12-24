@@ -1,0 +1,2 @@
+Relaypractice · carrying a pack through a show
+Use elapsed minutes from curtain. A cue occupies one numbered pack from entrance through exit, excluding the exit instant. A handoff starts on exit. Apply exactly one transition between consecutive uses of the same pack. Other packs move independently. Never allocate a pack outside the cue's approved list. This is a fictional desk exercise. It models neither radio compatibility nor staffing.
