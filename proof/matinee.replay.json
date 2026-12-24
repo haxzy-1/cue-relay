@@ -1,0 +1,63 @@
+{
+  "rule": {
+    "call": "matinee",
+    "minutes": {
+      "LL": 2,
+      "LR": 2,
+      "RL": 3,
+      "RR": 2
+    }
+  },
+  "object": "sha256-47fee867d847488a6986d37c70d74ddfbef36bfb71bd60b53b182264d8d8ba29",
+  "decision": {
+    "delay": 0,
+    "conflict": [],
+    "plan": [
+      {
+        "cue": "Mira",
+        "pack": "A",
+        "start": 0,
+        "end": 5,
+        "from": null,
+        "ready": 0,
+        "slack": null
+      },
+      {
+        "cue": "June",
+        "pack": "B",
+        "start": 4,
+        "end": 8,
+        "from": null,
+        "ready": 0,
+        "slack": null
+      },
+      {
+        "cue": "Sami",
+        "pack": "B",
+        "start": 11,
+        "end": 15,
+        "from": "June",
+        "ready": 11,
+        "slack": 0
+      },
+      {
+        "cue": "Yara",
+        "pack": "A",
+        "start": 14,
+        "end": 18,
+        "from": "Mira",
+        "ready": 7,
+        "slack": 7
+      },
+      {
+        "cue": "Nico",
+        "pack": "A",
+        "start": 20,
+        "end": 22,
+        "from": "Yara",
+        "ready": 20,
+        "slack": 0
+      }
+    ]
+  }
+}
