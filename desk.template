@@ -1,100 +1,133 @@
-<!DOCTYPE html>
-<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Cue Relay • The handoff desk</title>
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Cue Relay · Wireless microphone planner</title>
 <style>
-*{box-sizing:border-box}body{margin:0;color:#202c29;background:#f5f2e9;font:16px/1.48 'Segoe UI',sans-serif}
-main{max-width:1040px;margin:auto;padding:32px 5vw 44px}
-header,.switch,.flex{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
-header{padding-bottom:14px;border-bottom:1px solid #a5ada4}
-b,small,.badge{font:700 12px/1.4 Consolas,monospace;letter-spacing:1px;text-transform:uppercase}
-h1{font:normal clamp(48px,7vw,84px)/1 Georgia,serif;letter-spacing:-3px;margin:30px 0 10px}
-p{margin:6px 0 18px;max-width:68ch}
-button{font:600 15px 'Segoe UI',sans-serif;border-radius:5px;border:1px solid #acb3aa;background:transparent;color:inherit;cursor:pointer;padding:10px 17px}
-button[aria-pressed=true]{background:#1f3732;color:white;border-color:#1f3732}
-.stage{background:#142e2c;border-radius:12px;color:#f3f6ec;margin:22px 0;padding:clamp(14px,3vw,32px);overflow:hidden}
-.stage small{color:#a9c6bf}.stage h2{margin:4px 0 21px;font:normal clamp(22px,3.6vw,36px) Georgia,serif}
-.badge{padding:6px 12px;background:#f4b99a;color:#452816;border-radius:4px}.pass{background:#bcf2be;color:#1a402a}
-.chart{overflow:auto;padding:4px 0 10px}.sheet{min-width:550px}
-.axis,.row{display:grid;grid-template-columns:55px 1fr;align-items:center}
-.axis{color:#b1c8bd;font:12px monospace}.ticks{display:flex;justify-content:space-between}
-.track{position:relative;height:64px;background:repeating-linear-gradient(to right,#43625b 0 1px,transparent 1px 8.33333%);border-bottom:1px solid #456059}
-.block{position:absolute;top:9px;height:45px;display:flex;align-items:center;justify-content:center;color:#11251e;border-radius:3px;background:#a8dbc4;font-size:14px;font-weight:700}
-.blue{background:#adccff}.travel{background:repeating-linear-gradient(125deg,#526863 0 3px,transparent 3px 7px);border:1px solid #879990}
-.clash{z-index:3;background:#ff805e;opacity:.92;border:1px solid #ffcb90}
-.key{display:flex;flex-wrap:wrap;gap:16px;font-size:13px;color:#c5dad0;padding-top:12px}.key span:before{content:' ';display:inline-block;width:10px;height:10px;border-radius:2px;background:var(--c);margin-right:6px}
-#why{margin:15px 0 0;color:#f0f5ed}
-.controls{display:grid;grid-template-columns:1fr 1fr;gap:24px}.controls>div{border-top:1px solid #a5ada4;padding:16px 0}
-input{width:100%;accent-color:#16473a;margin:18px 0 8px}output{font:bold 18px monospace}label{font-weight:650}
-details{border-top:1px solid #a5ada4;padding-top:15px}summary{cursor:pointer;font-weight:650}code{display:block;overflow-wrap:anywhere;font-size:13px;margin:5px 0 14px}footer{margin-top:24px;color:#52635a;font-size:13px}
-@media(max-width:640px){.controls{grid-template-columns:1fr;gap:0}main{padding-top:18px}.stage{margin-top:14px}.switch{gap:5px}button{padding:9px}}
-</style><main>
-<header><b>Stage management &nbsp; / &nbsp; Cue Relay</b><small>Studio 02 &nbsp; · &nbsp; technical rehearsal</small></header>
-<h1>Can we make the cue?</h1>
-<p>Five actors share two wireless microphones. June exits on the right at minute 8. Sami needs her microphone on the left at minute 11.</p>
-<div class="flex"><div class="switch"><button id="matinee">Matinee</button><button id="evening">Evening</button></div><span id="route"></span></div>
-<section class="stage"><div class="flex"><small>Pack use &nbsp; / &nbsp; minutes from curtain</small><span id="status" class="badge"></span></div>
-<h2 id="result" aria-live="polite"></h2>
-<div class="chart" tabindex="0" aria-label="Scrollable timeline with two microphone tracks"><div class="sheet">
-<div class="axis"><span></span><div class="ticks" id="ticks"></div></div>
-<div class="row"><b>Mic A</b><div class="track" id="A"></div></div><div class="row"><b>Mic B</b><div class="track" id="B"></div></div>
-</div></div>
-<div class="key"><span style="--c:#a8dbc4">Mic A</span><span style="--c:#adccff">Mic B</span><span style="--c:#778985">Handoff</span><span style="--c:#ff805e">Time conflict</span></div>
-<p id="why"></p></section>
-<div class="controls"><div><div class="flex"><label for="delay">Move Sami’s cue</label><output id="mins" for="delay"></output></div>
-<input type="range" min="0" max="3" step="1" value="0" id="delay">
-<button id="fix">Use earliest feasible cue</button> <button id="reset">Reset</button></div>
-<div><b>Why the third actor matters</b><p>Mira can only use A, and she is still on stage when June enters. That forces June onto B, the only microphone Sami can use. A spare minute on A won’t help.</p></div></div>
-<details><summary>Inspect the Knolo evidence</summary><p>These are saved results. The receipt verifies the retrieved rule. The scheduler calculates the handoff separately. Run <strong>npm run evidence</strong> in the repository to check both.</p>
-<b>Retrieved transfer times in minutes</b><code id="table"></code><b>Receipt bundle</b><code id="root"></code><b>Shared image state root</b><code id="pin"></code></details>
-<footer>Fictional production · No network calls · Times include the full transfer between wings.</footer>
+*{box-sizing:border-box}
+:root{--ink:#192539;--muted:#52647b;--line:#dce3ea;--blue:#2153cd;--mint:#84efcb;--orange:#ffb580}
+body{margin:0;font:15px/1.5 system-ui,sans-serif;background:#f4f6f9;color:var(--ink)}
+header{background:white;border-bottom:1px solid var(--line)}
+main,.wrap{max-width:1200px;margin:auto;padding:0 4%}
+.flex,.row,.actions{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.row{justify-content:space-between}
+.actions{gap:8px}
+header .wrap{min-height:72px;padding-block:12px}
+.brand{display:flex;align-items:center;gap:10px;font-weight:780;font-size:21px;letter-spacing:-.8px}
+button,select,.button,input{font:inherit;color:inherit;background:white;border:1px solid #cad4e0;border-radius:9px;padding:9px 14px;max-width:100%}
+button,.button,select,summary{cursor:pointer;font-size:14px;font-weight:600}
+button:hover,.button:hover,select:hover{border-color:var(--blue);color:var(--blue)}
+button:disabled{opacity:.5;cursor:default}
+:focus-visible{outline:3px solid #548fee;outline-offset:3px}
+a{color:var(--blue)}
+.primary{background:var(--blue);border-color:var(--blue);color:white}
+.primary:hover{background:#193fa3;color:white}
+h1,h2,h3,p{margin:0}
+h1{font-size:clamp(29px,3.5vw,43px);line-height:1.15;letter-spacing:-1.8px}
+h2{font-size:20px;letter-spacing:-.5px}h3{font-size:16px}
+small,.muted,footer,details p{color:var(--muted);font-size:14px}
+.kicker{text-transform:uppercase;font-size:11px;letter-spacing:1.7px;font-weight:760;color:var(--muted)}
+.intro{padding:32px 0 22px;align-items:end}
+.intro p{margin-top:7px}
+.board{background:radial-gradient(ellipse at 90% 0%,#243d5f,transparent 58%),#101d32;color:white;border-radius:19px;padding:24px 28px;box-shadow:0 5px 14px #182b4214}
+.board .kicker{color:#b4c5e1}
+.board h2{font-size:clamp(22px,3vw,30px);letter-spacing:-1px;margin:4px 0}
+.tabs{display:flex;border:1px solid #526883;background:#101d32;padding:4px;border-radius:12px;gap:3px}
+.tabs button{color:#cedcf0;background:none;border:0;padding:8px 16px}
+.tabs button:hover{background:#314669;color:white}
+.tabs button[aria-pressed=true]{background:white;color:var(--ink)}
+.track,.axis{position:relative;margin-left:90px}
+.track{height:52px;background:#ffffff0b;border-radius:7px;margin-bottom:12px}
+.axis{height:32px;font-size:12px;color:#bdcbe0}
+.axis span{position:absolute;transform:translateX(-50%)}
+.plot{margin:24px 8px 20px 0;font-variant-numeric:tabular-nums}
+.lane{position:absolute;left:-90px;width:83px;top:50%;transform:translateY(-50%);font-size:13px;font-weight:600;overflow-wrap:anywhere;line-height:1.1}
+.block,.transfer{position:absolute;top:0;height:100%;border-radius:7px}
+.block{display:flex;min-width:1px;padding:0;align-items:center;justify-content:center;color:#0d2433;background:var(--mint);overflow:hidden;font-weight:750;font-size:14px;white-space:nowrap;gap:7px}
+.block b{min-width:0;overflow:hidden;text-overflow:ellipsis}.block span{flex-shrink:0;font-weight:550;font-size:12px}
+.changed{background:var(--orange)}
+.transfer,.hatch{background:repeating-linear-gradient(-55deg,#90a5c056 0 2px,transparent 2px 6px)}
+.transfer{top:32%;height:36%;border-radius:0}
+.legend{gap:18px;font-size:12px;color:#cedaeb}
+.legend i{display:inline-block;width:11px;height:11px;border-radius:3px;margin-right:6px;vertical-align:-1px}
+.note{color:#e0ebfc;border-top:1px solid #ffffff26;margin-top:18px;padding-top:15px;line-height:1.65}
+.note b{color:var(--orange)}
+.grid{display:grid;grid-template-columns:minmax(0,1.95fr) minmax(295px,1fr);gap:18px;margin-top:18px;align-items:start}
+.panel{padding:22px;background:white;border-radius:16px;border:1px solid var(--line);min-width:0}
+.panel p{margin-top:6px}
+.scroll{overflow-x:auto}
+table{width:100%;font-size:14px;border-collapse:collapse;text-align:left;white-space:nowrap;font-variant-numeric:tabular-nums;margin-top:14px}
+th{color:var(--muted);font-weight:600;font-size:12px}
+td,th{padding:11px 10px;border-bottom:1px solid #e5eaf0}
+td:first-child,th:first-child{padding-left:0}
+tr:last-child td{border:none}
+.tag{font-size:12px;font-weight:700;border-radius:6px;padding:4px 8px;background:#dcf9ed;color:#145542}
+.proposal{background:#ffebd9;color:#8f410c}
+.blocked{background:#ffe6e6;color:#96343e}
+.inconclusive{background:#e6ecff;color:#324582}
+.scenario{width:100%;padding:10px;margin-top:10px;font-weight:550;text-align:left;overflow-wrap:anywhere}
+.scenario[aria-pressed=true]{border-color:var(--blue);color:var(--blue);background:#f3f7ff;box-shadow:inset 0 0 0 1px var(--blue)}
+details{margin-top:18px}summary{font-size:16px}
+code{font-size:12px;overflow-wrap:anywhere}
+footer{padding:23px 0 40px}
+dialog{width:min(880px,97%);padding:24px;border-radius:16px;border:0;color:var(--ink)}
+dialog::backdrop{background:#0f192abb}
+dialog td{padding:5px 3px}
+dialog input,dialog select{width:100%;padding:7px;font-size:14px}
+dialog input[type=number]{width:74px}
+dialog table{min-width:660px}
+dialog .row{margin:14px 0}
+.error{color:#a52130;font-weight:600;margin-block:10px}
+[hidden]{display:none!important}
+@media(max-width:860px){.grid{grid-template-columns:1fr}.board,.panel,dialog{padding:17px}.block span{display:none}.block{font-size:12px}.intro{padding-top:22px}.track,.axis{margin-left:58px}.lane{left:-58px;width:54px;font-size:11px}.legend{gap:10px}.tabs button{padding:7px 12px}.intro p{font-size:14px}}
+@media(max-width:500px){.brand{font-size:18px}header button,.intro button,.intro select{padding:8px 10px;font-size:13px}.board{border-radius:14px}.track{height:46px}.block{font-size:11px}.block b{overflow:hidden;text-overflow:ellipsis}.block span{display:none}.lane{font-size:10px}.legend{font-size:11px}.note{font-size:14px}}
+@media print{body,header,.board{background:white;color:black}.actions,.tabs,dialog,footer,aside,.plot,.legend,.intro p{display:none}.grid{display:block}.board,.panel{box-shadow:none;padding:8px 0;border:none}.note,.note b,.board .kicker{color:black}main,.wrap{padding:0}.scroll{overflow:visible}table{font-size:12px}tr{break-inside:avoid}}
+</style>
+</head>
+<body>
+<header><div class="wrap row">
+<div class="brand"><svg width="36" height="36" viewBox="0 0 36 36" aria-hidden="true"><rect width="36" height="36" rx="11" fill="#17335b"/><path d="M8 14h7l4-6v12l4-6h5" fill="none" stroke="#84efcb" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/><path d="M8 24h6m7 0h7" stroke="#ffb580" stroke-width="3" stroke-linecap="round"/></svg>Cue Relay</div>
+<div class="actions"><button id="import">Import JSON</button><input id="file" type="file" accept=".json,application/json" hidden><button class="primary" id="edit">Edit cues</button></div>
+</div></header>
+<main>
+<div class="row intro"><div><h1>Microphone handoffs</h1><p class="muted">Find the smallest timing change that gets every mic to its next entrance.</p></div>
+<div class="actions"><select id="sample" aria-label="Schedule example"><option value="input">Opening night</option><option value="cascade">Understudy call</option><option value="custom" disabled>Custom schedule</option></select><button id="save">Save sheet</button></div></div>
+<p class="error" id="alert" role="alert" hidden></p>
+<section class="board">
+<div class="row"><div aria-live="polite"><div class="kicker" id="eyebrow"></div><h2 id="headline"></h2></div>
+<div class="tabs" role="group" aria-label="Performance"><button id="matinee">Matinee</button><button id="evening">Evening</button></div></div>
+<div class="plot" id="plot" aria-hidden="true"></div>
+<div class="flex legend" id="legend"><span><i style="background:var(--mint)"></i>On time</span><span><i class="changed"></i>Proposed delay</span><span><i class="hatch"></i>Handoff</span><span>Minutes from curtain</span></div>
+<div class="note" id="note"></div>
+</section>
+<div class="grid">
+<section class="panel">
+<div class="row"><h2 id="sheetTitle">Run sheet</h2><div class="actions"><button id="print">Print</button><button id="compare">Check file</button><input type="file" id="returned" accept=".json,application/json" hidden><button id="download">Export decision</button></div></div>
+<p class="muted" id="summary"></p>
+<p role="status" id="comparison" hidden></p>
+<div class="scroll" id="schedule"></div>
+</section>
+<aside class="panel"><h2>Mic failure drill</h2><p class="muted">Take one mic out of service to see how the crew could adapt.</p><div id="drills"></div></aside>
+</div>
+<details class="panel"><summary>Which rule did the planner use?</summary><div id="source"></div>
+<p>The desk uses saved Knolo cards. To verify retrieval and recompute the exported decision, use the <a href="https://github.com/haxzy-1/cue-relay#verify-a-decision">agent instructions</a> with a trusted copy of the original sheet.</p></details>
+<footer class="row"><span>Fictional theatre rules · Changes require crew approval · Schedules stay on this device</span><a href="https://github.com/haxzy-1/cue-relay">Source &amp; evidence ↗</a></footer>
 </main>
+<dialog id="editor" aria-labelledby="editTitle">
+<form id="form">
+<div class="row"><h2 id="editTitle">Edit cue sheet</h2><button type="button" id="cancel">Cancel</button></div>
+<p class="muted">Use short IDs starting with a letter. Enter whole minutes from curtain and L or R for each wing. Max is the permitted delay. Zero locks a cue.</p>
+<label class="row">Available mics, separated by commas<input id="packs" required></label>
+<div class="scroll"><table><thead><tr><th>Cue ID</th><th>Start</th><th>End</th><th>In</th><th>Out</th><th>Eligible mics</th><th>Max</th><th></th></tr></thead><tbody id="fields"></tbody></table></div>
+<p class="error" role="alert" id="problem"></p>
+<div class="row"><button type="button" id="add">+ Add cue</button><small>Up to 12 cues · 4 mics · 30 min per delay</small><button class="primary">Recalculate</button></div>
+</form></dialog>
 <script>
 'use strict'
-/*SOLVER*/
 const model=/*DATA*/
-const el=x=>document.getElementById(x)
-let current='evening'
-for(let i=0;i<=24;i+=2){const t=document.createElement('span');t.textContent=i;el('ticks').append(t)}
-function block(track,a,b,label,style){
-  const item=document.createElement('div')
-  item.className='block '+style
-  item.style.left=(100*a/24)+'%';item.style.width=(100*(b-a)/24)+'%'
-  item.textContent=label;item.title=(label||style)+' · '+a+'–'+b
-  el(track).append(item)
-}
-function render(){
-  const {rule,cite,decision}=model.rules[current]
-  const n=Number(el('delay').value)
-  const input=JSON.parse(JSON.stringify(model.input))
-  input.slip.max=0
-  const sami=input.cues.find(c=>c.id==='Sami')
-  sami.start+=n;sami.end+=n
-  const {plan}=check(input,rule)
-  const arrival=8+rule.minutes.RL
-  for(const key of Object.keys(model.rules))el(key).setAttribute('aria-pressed',String(key===current))
-  el('route').textContent='Right → left  ·  '+rule.minutes.RL+' min'
-  el('mins').textContent='+'+n+' min'
-  el('status').textContent=plan?'Feasible':'Conflict'
-  el('status').className='badge'+(plan?' pass':'')
-  el('result').textContent=plan?(sami.start===arrival?'Ready exactly on cue.':'Ready with '+(sami.start-arrival)+' min to spare.'):'Mic B arrives one minute late.'
-  el('A').replaceChildren();el('B').replaceChildren()
-  // If blocked, show the proposed assignment at the original times and mark its overlap.
-  for(const row of plan||decision.plan){
-    const c=input.cues.find(x=>x.id===row.cue)
-    if(row.from){
-      const prev=input.cues.find(x=>x.id===row.from)
-      block(row.pack,prev.end,prev.end+rule.minutes[prev.exit+c.enter],'','travel')
-    }
-    block(row.pack,c.start,c.end,c.id,row.pack==='A'?'':'blue')
-  }
-  if(!plan)block('B',sami.start,arrival,'!','clash')
-  el('why').textContent='B reaches the left wing at minute '+arrival+'. Sami enters at minute '+sami.start+'. '+(plan?'All five cues fit.':'Move Sami to minute 12 to clear the conflict.')
-  el('table').textContent=JSON.stringify(rule)
-  el('root').textContent=cite.bundleSha256;el('pin').textContent=cite.pack.stateRoot
-}
-for(const key of Object.keys(model.rules))el(key).onclick=()=>{current=key;el('delay').value=0;render()}
-el('delay').oninput=render
-el('fix').onclick=()=>{el('delay').value=model.rules[current].decision.delay;render()}
-el('reset').onclick=()=>{el('delay').value=0;render()}
-render()
-</script></html>
+/*SOLVER*/
+/*APP*/
+</script>
+</body>
+</html>

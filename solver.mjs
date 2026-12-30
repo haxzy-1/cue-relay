@@ -16,7 +16,7 @@ export function ruleFrom(hits,call){
   return rule
 }
 
-export function check(input,rule) {
+export function validateSheet(input) {
   const {packs,cues,slip}=input
   valid(unique(packs)&&packs.length<=4,'packs')
   valid(Array.isArray(cues)&&cues.length<=12&&unique(cues.map(c=>c.id)),'cue IDs')
@@ -27,12 +27,21 @@ export function check(input,rule) {
     valid([c.enter,c.exit].every(x=>x==='L'||x==='R'),'wing')
     valid(unique(c.allowed)&&c.allowed.every(p=>packs.includes(p)),'compatible packs')
   }
-  const m=rule.minutes
+}
+
+export function validateMinutes(m) {
   for(const k of ['LL','LR','RL','RR'])valid(minute(m[k]),'minutes')
   // For the conflict explanation a subset must remain feasible when cues are
   // dropped. A detour via a removed cue must never beat the direct route.
   for(const a of 'LR')for(const b of 'LR')for(const x of 'LR')for(const y of 'LR')
     valid(m[a+b]<=m[a+x]+1+m[y+b],'shortcut via a one-minute cue')
+}
+
+export function check(input,rule) {
+  validateSheet(input)
+  const {packs,cues,slip}=input
+  const m=rule.minutes
+  validateMinutes(m)
   const ordered=[...cues].sort((a,b)=>a.start-b.start||a.id.localeCompare(b.id,'en'))
   function fit(list){
     const last=new Map(), dead=new Set(), plan=[]

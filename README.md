@@ -1,45 +1,42 @@
 # Cue Relay
 
-**Can two microphones cover five actors?** At the matinee, yes. At the evening performance, the same script needs a one-minute change. Both sets of instructions have valid Knolo receipts. The job is to pick the right one, apply it and show the crew exactly what has to move.
+**A microphone fails minutes before curtain. Which entrances have to move?** Cue Relay finds the least total delay under a theatre’s handoff rules, explains conflicts and exports a proposal that another agent can replay against the original schedule and a pinned Knolo image.
 
-Open [index.html](index.html) locally. Switch performances or drag Sami’s cue. The timeline runs offline using the saved transfer rules and the same solver as the command line. The page does no independent receipt verification.
+**[Download the offline desk](https://github.com/haxzy-1/cue-relay/raw/refs/heads/main/index.html)** · [Example sheet](cascade.json) · [Evidence](proof) · [Planner and file format](GUIDE.md)
 
-## The three cues that decide it
+Save `index.html` and open it in a browser. The desk runs locally with no account, uploads or installation.
 
-| Actor | On stage, minutes | Eligible mic | Entrance → exit |
-|---|---|---|---|
-| Mira | 0–5 | A | left → left |
-| June | 4–8 | A or B | left → right |
-| Sami | 11–15 | B | left → right |
-| Yara | 14–18 | A or B | right → left |
-| Nico | 20–22 | A or B | left → left |
+## Try two decisions
 
-Mira overlaps June, forcing June onto B. June hands it back on the right at minute 8. At the matinee it reaches the left wing at 11, exactly on time for Sami. In the evening a scenery move adds one minute. No one can fix that by reassigning the other actors. Take away any of the first three cues and the conflict disappears. Moving Sami’s whole interval to 12–16 fixes the evening show without changing the other four cues.
+| In the desk | Expected result | Why |
+|---|---|---|
+| Opening night → Matinee, then Evening | On time → Sami +1 minute | Mira occupies A, so June must use B. June exits right at 8. Sami needs B on the left at 11. The evening scenery move makes the trip take four minutes instead of three. |
+| Understudy call → Evening → Without C | Bea +1, Lina +2 | Noor now needs A. It reaches Bea at 9 and Lina at 17. One lost mic propagates through two later entrances. |
+| Same show → Without A | Blocked | Lina only accepts A. More delay cannot replace a required mic. |
 
-## Reproduce locally
+Use **Edit cues** or **Import JSON** for another show. **Save sheet** keeps the input. **Export decision** records the selected call, unavailable mic, citation and result. Switch calls and use **Check file** to see why a genuine decision from another show fails. The browser compares saved data. The agent below checks the evidence through Knolo.
 
-Use Node.js 22 or 24. From the repository root, the solver and tests run without downloads.
+## Verify a decision
 
-```sh
-node --test test.mjs
-node show.mjs --check
-```
-
-For the Knolo replay, install the locked dependencies once. No registry, API key, external model or listener is needed during the replay.
+Use Node 22 or 24. Agent A proposes a repair. Agent B independently supplies the expected show, original sheet and missing mic. Omit the final `C` in both commands for a full kit.
 
 ```sh
 npm ci --ignore-scripts
-npm run evidence
+node agent.mjs plan evening cascade.json C > decision.json
+node agent.mjs check evening cascade.json decision.json C
 ```
 
-The replay launches @knolo/mcp 0.2.4 over stdio with a temporary audit directory and a pinned read-only mount. It queries `relaymatinee` and `relayevening`, checks for one unambiguous card per performance, exports fresh redacted receipts, then verifies both fresh and saved receipts with @knolo/cli 6.2.11. It compares the query plan, result and object IDs and recalculates the schedule from the returned excerpt. The last test deliberately substitutes the genuine matinee card for the evening call. The application rejects it.
+The checker verifies the portable receipt and citation, mounts the pinned image over stdio MCP, checks the query, object, plan and result roots, then recomputes the entire answer. A different call, changed schedule, substituted citation or edited proposal exits nonzero. Both agents use the same deterministic planner. A match means the report reproduced, even if its status is `blocked` or `inconclusive`. Only `ready` and `proposal` contain a schedule. Changes require crew approval.
 
-For a single saved receipt, run these after installation.
+## Reproduce the checks
 
 ```sh
-npx --no-install knolo receipt verify proof/evening.receipt.json --pack proof/house.v5
-npx --no-install knolo receipt cite proof/evening.receipt.json --pack proof/house.v5
+npm test           # two exhaustive oracles and a deterministic desk rebuild check
+npm run evidence   # query, export, verify and cite both calls, reject a swapped card
+npm run audit      # run the two-agent exchange and three deliberate mismatches
 ```
+
+The [multi-cue oracle](planner.test.mjs) enumerates every assignment and permitted delay for **24,000 distinct small sheets**. It checks minimum delay, fewest moves, actual handoffs and deletion of each cue from each reported conflict. The seeded run yields 9,320 ready, 1,344 repairable and 13,336 blocked. A [separate suite](test.mjs) covers 400 single-delay fixtures. No network is needed after installation.
 
 ## Evidence
 
@@ -57,15 +54,4 @@ stateRoot  sha256-2392f9cd5771374f91c237294eacd3e959cfe3cde167f334b1782fafc13010
 
 Both receipts verify with decision `allow` and integrity `record-and-replay`. They identify retrieved records. They cannot establish which performance a user intended or certify the scheduling calculation. The receiving agent must ask which call applies if the caller omits it. [Practice](src/practice/SKILL.md) and [cover](src/cover/SKILL.md) describe the shared conventions.
 
-## Reuse and limits
-
-Import `check(input, rule)` from [solver.mjs](solver.mjs) with a sheet like [call.json](call.json) and a validated rule from `ruleFrom(hits, call)`. The planner uses chronological backtracking with a cache of failed track states. A two-letter key gives the time from the preceding exit wing to the next entrance. Equality is allowed. Empty tracks have a microphone ready at curtain.
-
-A blocked call returns an inclusion-minimal conflicting subset. The solver removes a cue only if the remainder still fails. Its validation checks that no one-minute intermediary cue can beat a direct transfer, so removing further cues cannot make a feasible subset infeasible. It searches authorized whole-minute delays in increasing order, recalculating the complete plan each time. A null delay means none worked. A suggested change still needs the stage manager’s approval.
-
-The exercise assumes independent transfers and pre-approved compatibility, with at most 12 cues, 4 microphones and 30 minutes of slip on one named cue. There is no radio engineering or crew-capacity model. The browser view is built for the included five-cue fixture. The test suite checks 400 deterministic schedules against a separate exhaustive assignment oracle.
-
-To issue a new image, copy the source tree without the proof directory into a fresh folder. Install the locked dependencies, then run `node evidence.mjs --build` and `node show.mjs`. The build imports only four named fictional cards through @knolo/box 0.1.2. It refuses to replace existing evidence. New timestamps and receipt IDs can change the bytes. Preserve the original image for checking the original receipts.
-
 Built with OpenAI Codex assistance for [Knolo #294, lane 3](https://github.com/HiveForensics-AI/knolo-core/issues/294). All show data is fictional. Original code, cards and example data are offered under [Apache-2.0](LICENSE).
-

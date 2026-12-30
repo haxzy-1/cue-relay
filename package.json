@@ -5,6 +5,11 @@
   "license": "Apache-2.0",
   "type": "module",
   "engines": {"node": ">=22"},
-  "scripts": {"test":"node --test test.mjs","evidence":"node evidence.mjs","demo":"node show.mjs"},
+  "scripts": {
+    "test": "node --test test.mjs planner.test.mjs && node show.mjs --check",
+    "evidence": "node evidence.mjs",
+    "audit": "node audit.mjs",
+    "demo": "node show.mjs"
+  },
   "dependencies": {"@knolo/box":"0.1.2","@knolo/cli":"6.2.11","@knolo/mcp":"0.2.4"}
 }

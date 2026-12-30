@@ -1,55 +1,131 @@
-<!DOCTYPE html>
-<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Cue Relay • The handoff desk</title>
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Cue Relay · Wireless microphone planner</title>
 <style>
-*{box-sizing:border-box}body{margin:0;color:#202c29;background:#f5f2e9;font:16px/1.48 'Segoe UI',sans-serif}
-main{max-width:1040px;margin:auto;padding:32px 5vw 44px}
-header,.switch,.flex{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
-header{padding-bottom:14px;border-bottom:1px solid #a5ada4}
-b,small,.badge{font:700 12px/1.4 Consolas,monospace;letter-spacing:1px;text-transform:uppercase}
-h1{font:normal clamp(48px,7vw,84px)/1 Georgia,serif;letter-spacing:-3px;margin:30px 0 10px}
-p{margin:6px 0 18px;max-width:68ch}
-button{font:600 15px 'Segoe UI',sans-serif;border-radius:5px;border:1px solid #acb3aa;background:transparent;color:inherit;cursor:pointer;padding:10px 17px}
-button[aria-pressed=true]{background:#1f3732;color:white;border-color:#1f3732}
-.stage{background:#142e2c;border-radius:12px;color:#f3f6ec;margin:22px 0;padding:clamp(14px,3vw,32px);overflow:hidden}
-.stage small{color:#a9c6bf}.stage h2{margin:4px 0 21px;font:normal clamp(22px,3.6vw,36px) Georgia,serif}
-.badge{padding:6px 12px;background:#f4b99a;color:#452816;border-radius:4px}.pass{background:#bcf2be;color:#1a402a}
-.chart{overflow:auto;padding:4px 0 10px}.sheet{min-width:550px}
-.axis,.row{display:grid;grid-template-columns:55px 1fr;align-items:center}
-.axis{color:#b1c8bd;font:12px monospace}.ticks{display:flex;justify-content:space-between}
-.track{position:relative;height:64px;background:repeating-linear-gradient(to right,#43625b 0 1px,transparent 1px 8.33333%);border-bottom:1px solid #456059}
-.block{position:absolute;top:9px;height:45px;display:flex;align-items:center;justify-content:center;color:#11251e;border-radius:3px;background:#a8dbc4;font-size:14px;font-weight:700}
-.blue{background:#adccff}.travel{background:repeating-linear-gradient(125deg,#526863 0 3px,transparent 3px 7px);border:1px solid #879990}
-.clash{z-index:3;background:#ff805e;opacity:.92;border:1px solid #ffcb90}
-.key{display:flex;flex-wrap:wrap;gap:16px;font-size:13px;color:#c5dad0;padding-top:12px}.key span:before{content:' ';display:inline-block;width:10px;height:10px;border-radius:2px;background:var(--c);margin-right:6px}
-#why{margin:15px 0 0;color:#f0f5ed}
-.controls{display:grid;grid-template-columns:1fr 1fr;gap:24px}.controls>div{border-top:1px solid #a5ada4;padding:16px 0}
-input{width:100%;accent-color:#16473a;margin:18px 0 8px}output{font:bold 18px monospace}label{font-weight:650}
-details{border-top:1px solid #a5ada4;padding-top:15px}summary{cursor:pointer;font-weight:650}code{display:block;overflow-wrap:anywhere;font-size:13px;margin:5px 0 14px}footer{margin-top:24px;color:#52635a;font-size:13px}
-@media(max-width:640px){.controls{grid-template-columns:1fr;gap:0}main{padding-top:18px}.stage{margin-top:14px}.switch{gap:5px}button{padding:9px}}
-</style><main>
-<header><b>Stage management &nbsp; / &nbsp; Cue Relay</b><small>Studio 02 &nbsp; · &nbsp; technical rehearsal</small></header>
-<h1>Can we make the cue?</h1>
-<p>Five actors share two wireless microphones. June exits on the right at minute 8. Sami needs her microphone on the left at minute 11.</p>
-<div class="flex"><div class="switch"><button id="matinee">Matinee</button><button id="evening">Evening</button></div><span id="route"></span></div>
-<section class="stage"><div class="flex"><small>Pack use &nbsp; / &nbsp; minutes from curtain</small><span id="status" class="badge"></span></div>
-<h2 id="result" aria-live="polite"></h2>
-<div class="chart" tabindex="0" aria-label="Scrollable timeline with two microphone tracks"><div class="sheet">
-<div class="axis"><span></span><div class="ticks" id="ticks"></div></div>
-<div class="row"><b>Mic A</b><div class="track" id="A"></div></div><div class="row"><b>Mic B</b><div class="track" id="B"></div></div>
-</div></div>
-<div class="key"><span style="--c:#a8dbc4">Mic A</span><span style="--c:#adccff">Mic B</span><span style="--c:#778985">Handoff</span><span style="--c:#ff805e">Time conflict</span></div>
-<p id="why"></p></section>
-<div class="controls"><div><div class="flex"><label for="delay">Move Sami’s cue</label><output id="mins" for="delay"></output></div>
-<input type="range" min="0" max="3" step="1" value="0" id="delay">
-<button id="fix">Use earliest feasible cue</button> <button id="reset">Reset</button></div>
-<div><b>Why the third actor matters</b><p>Mira can only use A, and she is still on stage when June enters. That forces June onto B, the only microphone Sami can use. A spare minute on A won’t help.</p></div></div>
-<details><summary>Inspect the Knolo evidence</summary><p>These are saved results. The receipt verifies the retrieved rule. The scheduler calculates the handoff separately. Run <strong>npm run evidence</strong> in the repository to check both.</p>
-<b>Retrieved transfer times in minutes</b><code id="table"></code><b>Receipt bundle</b><code id="root"></code><b>Shared image state root</b><code id="pin"></code></details>
-<footer>Fictional production · No network calls · Times include the full transfer between wings.</footer>
+*{box-sizing:border-box}
+:root{--ink:#192539;--muted:#52647b;--line:#dce3ea;--blue:#2153cd;--mint:#84efcb;--orange:#ffb580}
+body{margin:0;font:15px/1.5 system-ui,sans-serif;background:#f4f6f9;color:var(--ink)}
+header{background:white;border-bottom:1px solid var(--line)}
+main,.wrap{max-width:1200px;margin:auto;padding:0 4%}
+.flex,.row,.actions{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.row{justify-content:space-between}
+.actions{gap:8px}
+header .wrap{min-height:72px;padding-block:12px}
+.brand{display:flex;align-items:center;gap:10px;font-weight:780;font-size:21px;letter-spacing:-.8px}
+button,select,.button,input{font:inherit;color:inherit;background:white;border:1px solid #cad4e0;border-radius:9px;padding:9px 14px;max-width:100%}
+button,.button,select,summary{cursor:pointer;font-size:14px;font-weight:600}
+button:hover,.button:hover,select:hover{border-color:var(--blue);color:var(--blue)}
+button:disabled{opacity:.5;cursor:default}
+:focus-visible{outline:3px solid #548fee;outline-offset:3px}
+a{color:var(--blue)}
+.primary{background:var(--blue);border-color:var(--blue);color:white}
+.primary:hover{background:#193fa3;color:white}
+h1,h2,h3,p{margin:0}
+h1{font-size:clamp(29px,3.5vw,43px);line-height:1.15;letter-spacing:-1.8px}
+h2{font-size:20px;letter-spacing:-.5px}h3{font-size:16px}
+small,.muted,footer,details p{color:var(--muted);font-size:14px}
+.kicker{text-transform:uppercase;font-size:11px;letter-spacing:1.7px;font-weight:760;color:var(--muted)}
+.intro{padding:32px 0 22px;align-items:end}
+.intro p{margin-top:7px}
+.board{background:radial-gradient(ellipse at 90% 0%,#243d5f,transparent 58%),#101d32;color:white;border-radius:19px;padding:24px 28px;box-shadow:0 5px 14px #182b4214}
+.board .kicker{color:#b4c5e1}
+.board h2{font-size:clamp(22px,3vw,30px);letter-spacing:-1px;margin:4px 0}
+.tabs{display:flex;border:1px solid #526883;background:#101d32;padding:4px;border-radius:12px;gap:3px}
+.tabs button{color:#cedcf0;background:none;border:0;padding:8px 16px}
+.tabs button:hover{background:#314669;color:white}
+.tabs button[aria-pressed=true]{background:white;color:var(--ink)}
+.track,.axis{position:relative;margin-left:90px}
+.track{height:52px;background:#ffffff0b;border-radius:7px;margin-bottom:12px}
+.axis{height:32px;font-size:12px;color:#bdcbe0}
+.axis span{position:absolute;transform:translateX(-50%)}
+.plot{margin:24px 8px 20px 0;font-variant-numeric:tabular-nums}
+.lane{position:absolute;left:-90px;width:83px;top:50%;transform:translateY(-50%);font-size:13px;font-weight:600;overflow-wrap:anywhere;line-height:1.1}
+.block,.transfer{position:absolute;top:0;height:100%;border-radius:7px}
+.block{display:flex;min-width:1px;padding:0;align-items:center;justify-content:center;color:#0d2433;background:var(--mint);overflow:hidden;font-weight:750;font-size:14px;white-space:nowrap;gap:7px}
+.block b{min-width:0;overflow:hidden;text-overflow:ellipsis}.block span{flex-shrink:0;font-weight:550;font-size:12px}
+.changed{background:var(--orange)}
+.transfer,.hatch{background:repeating-linear-gradient(-55deg,#90a5c056 0 2px,transparent 2px 6px)}
+.transfer{top:32%;height:36%;border-radius:0}
+.legend{gap:18px;font-size:12px;color:#cedaeb}
+.legend i{display:inline-block;width:11px;height:11px;border-radius:3px;margin-right:6px;vertical-align:-1px}
+.note{color:#e0ebfc;border-top:1px solid #ffffff26;margin-top:18px;padding-top:15px;line-height:1.65}
+.note b{color:var(--orange)}
+.grid{display:grid;grid-template-columns:minmax(0,1.95fr) minmax(295px,1fr);gap:18px;margin-top:18px;align-items:start}
+.panel{padding:22px;background:white;border-radius:16px;border:1px solid var(--line);min-width:0}
+.panel p{margin-top:6px}
+.scroll{overflow-x:auto}
+table{width:100%;font-size:14px;border-collapse:collapse;text-align:left;white-space:nowrap;font-variant-numeric:tabular-nums;margin-top:14px}
+th{color:var(--muted);font-weight:600;font-size:12px}
+td,th{padding:11px 10px;border-bottom:1px solid #e5eaf0}
+td:first-child,th:first-child{padding-left:0}
+tr:last-child td{border:none}
+.tag{font-size:12px;font-weight:700;border-radius:6px;padding:4px 8px;background:#dcf9ed;color:#145542}
+.proposal{background:#ffebd9;color:#8f410c}
+.blocked{background:#ffe6e6;color:#96343e}
+.inconclusive{background:#e6ecff;color:#324582}
+.scenario{width:100%;padding:10px;margin-top:10px;font-weight:550;text-align:left;overflow-wrap:anywhere}
+.scenario[aria-pressed=true]{border-color:var(--blue);color:var(--blue);background:#f3f7ff;box-shadow:inset 0 0 0 1px var(--blue)}
+details{margin-top:18px}summary{font-size:16px}
+code{font-size:12px;overflow-wrap:anywhere}
+footer{padding:23px 0 40px}
+dialog{width:min(880px,97%);padding:24px;border-radius:16px;border:0;color:var(--ink)}
+dialog::backdrop{background:#0f192abb}
+dialog td{padding:5px 3px}
+dialog input,dialog select{width:100%;padding:7px;font-size:14px}
+dialog input[type=number]{width:74px}
+dialog table{min-width:660px}
+dialog .row{margin:14px 0}
+.error{color:#a52130;font-weight:600;margin-block:10px}
+[hidden]{display:none!important}
+@media(max-width:860px){.grid{grid-template-columns:1fr}.board,.panel,dialog{padding:17px}.block span{display:none}.block{font-size:12px}.intro{padding-top:22px}.track,.axis{margin-left:58px}.lane{left:-58px;width:54px;font-size:11px}.legend{gap:10px}.tabs button{padding:7px 12px}.intro p{font-size:14px}}
+@media(max-width:500px){.brand{font-size:18px}header button,.intro button,.intro select{padding:8px 10px;font-size:13px}.board{border-radius:14px}.track{height:46px}.block{font-size:11px}.block b{overflow:hidden;text-overflow:ellipsis}.block span{display:none}.lane{font-size:10px}.legend{font-size:11px}.note{font-size:14px}}
+@media print{body,header,.board{background:white;color:black}.actions,.tabs,dialog,footer,aside,.plot,.legend,.intro p{display:none}.grid{display:block}.board,.panel{box-shadow:none;padding:8px 0;border:none}.note,.note b,.board .kicker{color:black}main,.wrap{padding:0}.scroll{overflow:visible}table{font-size:12px}tr{break-inside:avoid}}
+</style>
+</head>
+<body>
+<header><div class="wrap row">
+<div class="brand"><svg width="36" height="36" viewBox="0 0 36 36" aria-hidden="true"><rect width="36" height="36" rx="11" fill="#17335b"/><path d="M8 14h7l4-6v12l4-6h5" fill="none" stroke="#84efcb" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/><path d="M8 24h6m7 0h7" stroke="#ffb580" stroke-width="3" stroke-linecap="round"/></svg>Cue Relay</div>
+<div class="actions"><button id="import">Import JSON</button><input id="file" type="file" accept=".json,application/json" hidden><button class="primary" id="edit">Edit cues</button></div>
+</div></header>
+<main>
+<div class="row intro"><div><h1>Microphone handoffs</h1><p class="muted">Find the smallest timing change that gets every mic to its next entrance.</p></div>
+<div class="actions"><select id="sample" aria-label="Schedule example"><option value="input">Opening night</option><option value="cascade">Understudy call</option><option value="custom" disabled>Custom schedule</option></select><button id="save">Save sheet</button></div></div>
+<p class="error" id="alert" role="alert" hidden></p>
+<section class="board">
+<div class="row"><div aria-live="polite"><div class="kicker" id="eyebrow"></div><h2 id="headline"></h2></div>
+<div class="tabs" role="group" aria-label="Performance"><button id="matinee">Matinee</button><button id="evening">Evening</button></div></div>
+<div class="plot" id="plot" aria-hidden="true"></div>
+<div class="flex legend" id="legend"><span><i style="background:var(--mint)"></i>On time</span><span><i class="changed"></i>Proposed delay</span><span><i class="hatch"></i>Handoff</span><span>Minutes from curtain</span></div>
+<div class="note" id="note"></div>
+</section>
+<div class="grid">
+<section class="panel">
+<div class="row"><h2 id="sheetTitle">Run sheet</h2><div class="actions"><button id="print">Print</button><button id="compare">Check file</button><input type="file" id="returned" accept=".json,application/json" hidden><button id="download">Export decision</button></div></div>
+<p class="muted" id="summary"></p>
+<p role="status" id="comparison" hidden></p>
+<div class="scroll" id="schedule"></div>
+</section>
+<aside class="panel"><h2>Mic failure drill</h2><p class="muted">Take one mic out of service to see how the crew could adapt.</p><div id="drills"></div></aside>
+</div>
+<details class="panel"><summary>Which rule did the planner use?</summary><div id="source"></div>
+<p>The desk uses saved Knolo cards. To verify retrieval and recompute the exported decision, use the <a href="https://github.com/haxzy-1/cue-relay#verify-a-decision">agent instructions</a> with a trusted copy of the original sheet.</p></details>
+<footer class="row"><span>Fictional theatre rules · Changes require crew approval · Schedules stay on this device</span><a href="https://github.com/haxzy-1/cue-relay">Source &amp; evidence ↗</a></footer>
 </main>
+<dialog id="editor" aria-labelledby="editTitle">
+<form id="form">
+<div class="row"><h2 id="editTitle">Edit cue sheet</h2><button type="button" id="cancel">Cancel</button></div>
+<p class="muted">Use short IDs starting with a letter. Enter whole minutes from curtain and L or R for each wing. Max is the permitted delay. Zero locks a cue.</p>
+<label class="row">Available mics, separated by commas<input id="packs" required></label>
+<div class="scroll"><table><thead><tr><th>Cue ID</th><th>Start</th><th>End</th><th>In</th><th>Out</th><th>Eligible mics</th><th>Max</th><th></th></tr></thead><tbody id="fields"></tbody></table></div>
+<p class="error" role="alert" id="problem"></p>
+<div class="row"><button type="button" id="add">+ Add cue</button><small>Up to 12 cues · 4 mics · 30 min per delay</small><button class="primary">Recalculate</button></div>
+</form></dialog>
 <script>
 'use strict'
+const model={"input":{"packs":["A","B"],"slip":{"id":"Sami","max":3},"cues":[{"id":"Mira","start":0,"end":5,"enter":"L","exit":"L","allowed":["A"]},{"id":"June","start":4,"end":8,"enter":"L","exit":"R","allowed":["A","B"]},{"id":"Sami","start":11,"end":15,"enter":"L","exit":"R","allowed":["B"]},{"id":"Yara","start":14,"end":18,"enter":"R","exit":"L","allowed":["A","B"]},{"id":"Nico","start":20,"end":22,"enter":"L","exit":"L","allowed":["A","B"]}]},"cascade":{"packs":["A","B","C"],"cues":[{"id":"Noor","start":0,"end":5,"enter":"L","exit":"R","allowed":["A","C"],"max":0},{"id":"Ali","start":1,"end":6,"enter":"R","exit":"L","allowed":["B","C"],"max":0},{"id":"Bea","start":8,"end":12,"enter":"L","exit":"R","allowed":["A"],"max":2},{"id":"Jin","start":8,"end":14,"enter":"R","exit":"L","allowed":["B"],"max":1},{"id":"Lina","start":15,"end":18,"enter":"L","exit":"L","allowed":["A"],"max":3},{"id":"Ray","start":16,"end":20,"enter":"L","exit":"R","allowed":["B","C"],"max":2}]},"rules":{"matinee":{"rule":{"call":"matinee","minutes":{"LL":2,"LR":2,"RL":3,"RR":2}},"cite":{"version":"knolo-verified-answer-v1","bundleSha256":"sha256-6e24e1b133d9934236751be4776fbca5902dd2b191978b78669ebc1b05919a51","pack":{"byteSha256":"c9ebb15a57d659000bb58ed795ebf94d19a30a208f276dcff91dd9fcb61e39ed","stateRoot":"sha256-2392f9cd5771374f91c237294eacd3e959cfe3cde167f334b1782fafc1301026"}}},"evening":{"rule":{"call":"evening","minutes":{"LL":2,"LR":2,"RL":4,"RR":2}},"cite":{"version":"knolo-verified-answer-v1","bundleSha256":"sha256-037c2f6b760af13f4e70974ec21f1e617af25874411552e09e243a16557edee9","pack":{"byteSha256":"c9ebb15a57d659000bb58ed795ebf94d19a30a208f276dcff91dd9fcb61e39ed","stateRoot":"sha256-2392f9cd5771374f91c237294eacd3e959cfe3cde167f334b1782fafc1301026"}}}}}
 // Small exact planner. No time zones, radios or clock arithmetic are assumed.
 const valid=(ok,label)=>{if(!ok)throw Error('Invalid '+label)}
 const minute=x=>Number.isSafeInteger(x)&&x>=0&&x<=1440
@@ -68,7 +144,7 @@ function ruleFrom(hits,call){
   return rule
 }
 
-function check(input,rule) {
+function validateSheet(input) {
   const {packs,cues,slip}=input
   valid(unique(packs)&&packs.length<=4,'packs')
   valid(Array.isArray(cues)&&cues.length<=12&&unique(cues.map(c=>c.id)),'cue IDs')
@@ -79,12 +155,21 @@ function check(input,rule) {
     valid([c.enter,c.exit].every(x=>x==='L'||x==='R'),'wing')
     valid(unique(c.allowed)&&c.allowed.every(p=>packs.includes(p)),'compatible packs')
   }
-  const m=rule.minutes
+}
+
+function validateMinutes(m) {
   for(const k of ['LL','LR','RL','RR'])valid(minute(m[k]),'minutes')
   // For the conflict explanation a subset must remain feasible when cues are
   // dropped. A detour via a removed cue must never beat the direct route.
   for(const a of 'LR')for(const b of 'LR')for(const x of 'LR')for(const y of 'LR')
     valid(m[a+b]<=m[a+x]+1+m[y+b],'shortcut via a one-minute cue')
+}
+
+function check(input,rule) {
+  validateSheet(input)
+  const {packs,cues,slip}=input
+  const m=rule.minutes
+  validateMinutes(m)
   const ordered=[...cues].sort((a,b)=>a.start-b.start||a.id.localeCompare(b.id,'en'))
   function fit(list){
     const last=new Map(), dead=new Set(), plan=[]
@@ -125,50 +210,288 @@ function check(input,rule) {
   return {delay:null,conflict,plan:null}
 }
 
-const model={"input":{"packs":["A","B"],"slip":{"id":"Sami","max":3},"cues":[{"id":"Mira","start":0,"end":5,"enter":"L","exit":"L","allowed":["A"]},{"id":"June","start":4,"end":8,"enter":"L","exit":"R","allowed":["A","B"]},{"id":"Sami","start":11,"end":15,"enter":"L","exit":"R","allowed":["B"]},{"id":"Yara","start":14,"end":18,"enter":"R","exit":"L","allowed":["A","B"]},{"id":"Nico","start":20,"end":22,"enter":"L","exit":"L","allowed":["A","B"]}]},"rules":{"matinee":{"rule":{"call":"matinee","minutes":{"LL":2,"LR":2,"RL":3,"RR":2}},"cite":{"version":"knolo-verified-answer-v1","bundleSha256":"sha256-6e24e1b133d9934236751be4776fbca5902dd2b191978b78669ebc1b05919a51","pack":{"byteSha256":"c9ebb15a57d659000bb58ed795ebf94d19a30a208f276dcff91dd9fcb61e39ed","stateRoot":"sha256-2392f9cd5771374f91c237294eacd3e959cfe3cde167f334b1782fafc1301026"}},"decision":{"delay":0,"conflict":[],"plan":[{"cue":"Mira","pack":"A","start":0,"end":5,"from":null,"ready":0,"slack":null},{"cue":"June","pack":"B","start":4,"end":8,"from":null,"ready":0,"slack":null},{"cue":"Sami","pack":"B","start":11,"end":15,"from":"June","ready":11,"slack":0},{"cue":"Yara","pack":"A","start":14,"end":18,"from":"Mira","ready":7,"slack":7},{"cue":"Nico","pack":"A","start":20,"end":22,"from":"Yara","ready":20,"slack":0}]}},"evening":{"rule":{"call":"evening","minutes":{"LL":2,"LR":2,"RL":4,"RR":2}},"cite":{"version":"knolo-verified-answer-v1","bundleSha256":"sha256-037c2f6b760af13f4e70974ec21f1e617af25874411552e09e243a16557edee9","pack":{"byteSha256":"c9ebb15a57d659000bb58ed795ebf94d19a30a208f276dcff91dd9fcb61e39ed","stateRoot":"sha256-2392f9cd5771374f91c237294eacd3e959cfe3cde167f334b1782fafc1301026"}},"decision":{"delay":1,"conflict":["Mira","June","Sami"],"plan":[{"cue":"Mira","pack":"A","start":0,"end":5,"from":null,"ready":0,"slack":null},{"cue":"June","pack":"B","start":4,"end":8,"from":null,"ready":0,"slack":null},{"cue":"Sami","pack":"B","start":12,"end":16,"from":"June","ready":12,"slack":0},{"cue":"Yara","pack":"A","start":14,"end":18,"from":"Mira","ready":7,"slack":7},{"cue":"Nico","pack":"A","start":20,"end":22,"from":"Yara","ready":20,"slack":0}]}}}}
-const el=x=>document.getElementById(x)
-let current='evening'
-for(let i=0;i<=24;i+=2){const t=document.createElement('span');t.textContent=i;el('ticks').append(t)}
-function block(track,a,b,label,style){
-  const item=document.createElement('div')
-  item.className='block '+style
-  item.style.left=(100*a/24)+'%';item.style.width=(100*(b-a)/24)+'%'
-  item.textContent=label;item.title=(label||style)+' · '+a+'–'+b
-  el(track).append(item)
+// The desk and the agent share this pure, deterministic planner.
+
+
+function normalize(input) {
+  const {packs,cues,slip}=input ?? {}
+  if(!Array.isArray(cues)||!cues.length||cues.some(c=>!c))throw Error('Provide 1–12 cues')
+  if(slip!==undefined && (!slip||cues.some(c=>c.max!==undefined)))throw Error('Use slip or per-cue max, never both')
+  const rows=cues.map(c=>{
+    const max=slip===undefined?(c.max===undefined?0:c.max):(c.id===slip.id?slip.max:0)
+    if(!Number.isInteger(max)||max<0||max>30||c.end+max>1440)throw Error('Invalid delay limit or end beyond 1440')
+    return {id:c.id,start:c.start,end:c.end,enter:c.enter,exit:c.exit,allowed:c.allowed,max}
+  })
+  validateSheet({packs,cues:rows,slip:slip??{id:cues[0].id,max:0}})
+  return {packs,cues:rows}
+}
+
+// At least one minute per cue and no faster detours imply that every
+// non-adjacent pair must also fit. This permits forward filtering even
+// when we assign the most constrained cue first, out of time order.
+function compatible(a,b,m) {
+  return a.pack!==b.pack || a.end+m[a.exit+b.enter]<=b.start || b.end+m[b.exit+a.enter]<=a.start
+}
+function solve(rows,m,missing,fixed,budget) {
+  let best=null,score=Infinity
+  const domains=rows.map(c=>{
+    const choices=[]
+    for(let delay=0;delay<=(fixed?0:c.max);delay++)for(const pack of c.allowed){
+      if(pack!==missing)choices.push({...c,pack,delay,start:c.start+delay,end:c.end+delay})
+    }
+    return choices
+  })
+  const stack=[]
+  function visit(left,cost) {
+    if(--budget.left<0)throw budget
+    if(!left.length){
+      if(cost<score){ best=stack.slice(); score=cost }
+      return
+    }
+    let least=left[0],bound=cost
+    for(const choices of left){
+      if(!choices.length)return
+      if(choices.length<least.length)least=choices
+      bound+=weight(choices[0])
+    }
+    if(bound>=score)return
+    const rest=left.filter(d=>d!==least)
+    for(const choice of least){
+      if(bound-weight(least[0])+weight(choice)>=score)break
+      stack.push(choice)
+      visit(rest.map(d=>d.filter(b=>compatible(choice,b,m))),cost+weight(choice))
+      stack.pop()
+    }
+  }
+  // At most 12 moved cues. Saving a minute always beats saving 12 moves.
+  function weight(c){return c.delay*13+Number(c.delay>0)}
+  visit(domains,0)
+  return best
+}
+
+function plan(input,rule,missing=null,limit=35000) {
+  const sheet=normalize(input)
+  const {packs,cues}=sheet
+  validateMinutes(rule.minutes)
+  if(missing!==null&&!packs.includes(missing))throw Error('Unknown missing pack')
+  if(!Number.isSafeInteger(limit)||limit<1)throw Error('Invalid search limit')
+  const budget={left:limit}, fit=(rows,fixed)=>solve(rows,rule.minutes,missing,fixed,budget)
+  function explain(fixed) {
+    let core=cues
+    for(const c of cues){
+      const rest=core.filter(x=>x!==c)
+      if(!fit(rest,fixed))core=rest
+    }
+    return core.map(c=>c.id)
+  }
+  try {
+    const exact=fit(cues,true)
+    const conflict=exact?[]:explain(true)
+    const best=exact||fit(cues,false)
+    if(!best)return {status:'blocked',missing,conflict,blockers:explain(false)}
+    const last=new Map()
+    const rows=best.sort((a,b)=>a.start-b.start||cues.findIndex(c=>c.id===a.id)-cues.findIndex(c=>c.id===b.id))
+    const schedule=rows.map(c=>{
+      const prior=last.get(c.pack)
+      const route=prior?prior.exit+c.enter:null
+      const ready=prior?prior.end+rule.minutes[route]:null
+      last.set(c.pack,c)
+      return {cue:c.id,pack:c.pack,start:c.start,end:c.end,delay:c.delay,from:prior?.id??null,
+        route,ready,slack:prior?c.start-ready:null}
+    })
+    return {status:exact?'ready':'proposal',missing,conflict,
+      minutes:rows.reduce((n,c)=>n+c.delay,0),moved:rows.filter(c=>c.delay).length,schedule}
+  } catch(e) {
+    if(e!==budget)throw e
+    return {status:'inconclusive',missing,limit}
+  }
+}
+
+function report(input,card,missing=null) {
+  const sheet=normalize(input)
+  return {format:'cue-relay/1',call:card.rule.call,source:card.cite,
+    sheet,result:plan(sheet,card.rule,missing)}
+}
+
+const $=id=>document.getElementById(id)
+let sheet=normalize(model.input),call='evening',missing=null,decision
+const names=ids=>ids.join(' · ')
+const label={ready:'On time',proposal:'Proposed',blocked:'Blocked',inconclusive:'Search limit'}
+const cap=s=>s[0].toUpperCase()+s.slice(1)
+function draw(rows) {
+  $('plot').hidden=$('legend').hidden=!rows
+  if(!rows)return
+  const start=Math.min(...rows.map(c=>c.start)),end=Math.max(...rows.map(c=>c.end))
+  const step=[1,2,3,4,5,10,15,20,30,60,120,240,360].find(s=>s*6>=end-start)
+  const span=step*Math.ceil((end-start)/step)
+  const pct=n=>(100*n/span)+'%'
+  const width=(s,e)=>'left:'+pct(s-start)+';width:'+pct(e-s)
+  let axis=''
+  for(let n=0;n<=span;n+=step)axis+='<span style="left:'+pct(n)+'">'+(start+n)+'</span>'
+  $('plot').innerHTML='<div class="axis">'+axis+'</div>'+sheet.packs.filter(p=>p!==missing).map(pack=>{
+    let html='<div class="track"><div class="lane">Mic '+pack+'</div>'
+    for(const c of rows.filter(c=>c.pack===pack)){
+      if(c.from){
+        const prev=rows.find(r=>r.cue===c.from)
+        html+='<div class="transfer" style="'+width(prev.end,c.ready)+'"></div>'
+      }
+      const title=c.cue+' '+c.start+'–'+c.end
+      html+='<div title="'+title+'" class="block '+(c.delay?'changed':'')+'" style="'+width(c.start,c.end)+'"><b>'+c.cue+'</b>'+
+        ((c.end-c.start)/span>.155&&c.cue.length<9?'<span>'+c.start+'–'+c.end+'</span>':'')+'</div>'
+    }
+    return html+'</div>'
+  }).join('')
 }
 function render(){
-  const {rule,cite,decision}=model.rules[current]
-  const n=Number(el('delay').value)
-  const input=JSON.parse(JSON.stringify(model.input))
-  input.slip.max=0
-  const sami=input.cues.find(c=>c.id==='Sami')
-  sami.start+=n;sami.end+=n
-  const {plan}=check(input,rule)
-  const arrival=8+rule.minutes.RL
-  for(const key of Object.keys(model.rules))el(key).setAttribute('aria-pressed',String(key===current))
-  el('route').textContent='Right → left  ·  '+rule.minutes.RL+' min'
-  el('mins').textContent='+'+n+' min'
-  el('status').textContent=plan?'Feasible':'Conflict'
-  el('status').className='badge'+(plan?' pass':'')
-  el('result').textContent=plan?(sami.start===arrival?'Ready exactly on cue.':'Ready with '+(sami.start-arrival)+' min to spare.'):'Mic B arrives one minute late.'
-  el('A').replaceChildren();el('B').replaceChildren()
-  // If blocked, show the proposed assignment at the original times and mark its overlap.
-  for(const row of plan||decision.plan){
-    const c=input.cues.find(x=>x.id===row.cue)
-    if(row.from){
-      const prev=input.cues.find(x=>x.id===row.from)
-      block(row.pack,prev.end,prev.end+rule.minutes[prev.exit+c.enter],'','travel')
-    }
-    block(row.pack,c.start,c.end,c.id,row.pack==='A'?'':'blue')
+  $('comparison').hidden=true
+  const card=model.rules[call],m=card.rule.minutes
+  decision=report(sheet,card,missing)
+  const r=decision.result,rows=r.schedule
+  for(const c of ['evening','matinee'])$(c).setAttribute('aria-pressed',String(call===c))
+  $('eyebrow').textContent=cap(call)+' · '+(missing?'Mic '+missing+' offline':'Full kit')+' · '+sheet.cues.length+' cues'
+  $('headline').textContent=({ready:'Every cue fits as written',proposal:'Delay '+r.moved+' cue'+(r.moved===1?'':'s')+' by '+r.minutes+' min total',blocked:'No plan fits the allowed delays',inconclusive:'Search limit reached'})[r.status]
+  draw(rows)
+  const changes=rows?.filter(c=>c.delay)??[]
+  let note=''
+  if(r.status==='blocked')note='Even with all permitted delays, these cues cannot fit together: <b>'+names(r.blockers)+'</b>. Removing any one from this group makes the rest of the group feasible.'
+  if(r.status==='inconclusive')note='The search stopped at '+r.limit+' nodes. Feasibility is unknown. Try fewer cues or tighter limits.'
+  if(r.status==='proposal')note='At the original times, this group cannot fit: <b>'+names(r.conflict)+'</b>. '+
+    changes.map(c=>'Move <b>'+c.cue+'</b> from '+(c.start-c.delay)+'–'+(c.end-c.delay)+' to <b>'+c.start+'–'+c.end+'</b>.').join(' ')
+  if(rows){
+    const focus=changes.find(c=>c.from)??rows.find(c=>c.route==='RL')??rows.find(c=>c.from)
+    if(focus){
+      const prev=rows.find(c=>c.cue===focus.from)
+      note+=' '+prev.cue+' returns mic '+focus.pack+' at '+prev.end+'. The '+focus.route.split('').join(' → ')+' handoff takes '+m[focus.route]+' min, so it reaches '+focus.cue+' at '+focus.ready+'.'
+    }else note+=' Each cue has its own mic.'
   }
-  if(!plan)block('B',sami.start,arrival,'!','clash')
-  el('why').textContent='B reaches the left wing at minute '+arrival+'. Sami enters at minute '+sami.start+'. '+(plan?'All five cues fit.':'Move Sami to minute 12 to clear the conflict.')
-  el('table').textContent=JSON.stringify(rule)
-  el('root').textContent=cite.bundleSha256;el('pin').textContent=cite.pack.stateRoot
+  $('note').innerHTML=note
+  $('sheetTitle').textContent=rows?'Run sheet':'Original cues'
+  $('summary').textContent=rows?(r.minutes?'Minimum total delay, then fewest cues moved. Crew approval required.':'No timing changes needed.')+' Slack is spare time after transfer.':'Check eligible mics and delay limits in Edit cues.'
+  const columns=rows?['Cue','Mic','On stage','Delay','From','Ready','Slack']:['Cue','Eligible','On stage','Wings','Max delay']
+  const cells=rows?rows.map(c=>[c.cue,c.pack,c.start+'–'+c.end,c.delay?'<span class="tag proposal">+'+c.delay+'</span>':'—',c.from??'—',c.ready??'—',c.slack??'—']):
+    sheet.cues.map(c=>[c.id,c.allowed.join(', '),c.start+'–'+c.end,c.enter+' → '+c.exit,c.max])
+  $('schedule').innerHTML='<table><thead><tr>'+columns.map(s=>'<th>'+s+'</th>').join('')+'</tr></thead><tbody>'+
+    cells.map(v=>'<tr>'+v.map(t=>'<td>'+t+'</td>').join('')+'</tr>').join('')+'</tbody></table>'
+  const drills=$('drills')
+  drills.replaceChildren()
+  for(const p of [null,...sheet.packs]){
+    const d=p===missing?r:plan(sheet,card.rule,p)
+    const btn=document.createElement('button')
+    btn.className='row scenario'
+    btn.setAttribute('aria-pressed',String(p===missing))
+    btn.innerHTML='<span>'+(p?'Without '+p:'Full kit')+'</span><span class="tag '+d.status+'">'+
+      (d.minutes?'+'+d.minutes+' min':label[d.status])+'</span>'
+    btn.onclick=()=>{missing=p;render();drills.children[p?sheet.packs.indexOf(p)+1:0].focus({preventScroll:true})}
+    drills.append(btn)
+  }
+  $('source').innerHTML='<p><strong>'+cap(call)+'</strong> · exit → entrance, in minutes</p><p>'+
+    Object.entries(m).map(([k,n])=>k[0]+' → '+k[1]+' &nbsp; <b>'+n+'</b>').join(' &nbsp; · &nbsp; ')+
+    '</p><p>Query <code>relay'+call+'</code> · Bundle <code>'+card.cite.bundleSha256+'</code></p>'+
+    '<p>Image SHA-256 <code>'+card.cite.pack.byteSha256+'</code></p>'
 }
-for(const key of Object.keys(model.rules))el(key).onclick=()=>{current=key;el('delay').value=0;render()}
-el('delay').oninput=render
-el('fix').onclick=()=>{el('delay').value=model.rules[current].decision.delay;render()}
-el('reset').onclick=()=>{el('delay').value=0;render()}
+function update(input,example='custom'){
+  sheet=normalize(input)
+  missing=null
+  $('alert').hidden=true
+  $('sample').value=example
+  render()
+}
+for(const c of ['evening','matinee'])$(c).onclick=()=>{call=c;render()}
+$('sample').onchange=e=>update(model[e.target.value],e.target.value)
+$('import').onclick=()=>$('file').click()
+$('file').onchange=async e=>{
+  const file=e.target.files[0]
+  if(!file)return
+  try{
+    if(file.size>65536)throw Error('File exceeds 64 KiB')
+    update(JSON.parse(await file.text()))
+  }catch(error){
+    $('alert').textContent='Could not load sheet. '+error.message
+    $('alert').hidden=false
+  }finally{e.target.value=''}
+}
+function save(name,data){
+  const a=document.createElement('a')
+  a.href=URL.createObjectURL(new Blob([JSON.stringify(data,null,2)+'\n'],{type:'application/json'}))
+  a.download=name+'.json'
+  a.click()
+  setTimeout(()=>URL.revokeObjectURL(a.href),2000)
+}
+// Compare parsed data, ignoring object key order. Never load instructions
+// from the returned file or allow it to choose the call or the schedule.
+function sameData(a,b){
+  if(a===b)return true
+  if(!a||!b||typeof a!=='object'||typeof b!=='object'||Array.isArray(a)!==Array.isArray(b))return false
+  const keys=Object.keys(a)
+  return keys.length===Object.keys(b).length&&keys.every(k=>Object.hasOwn(b,k)&&sameData(a[k],b[k]))
+}
+$('compare').onclick=()=>$('returned').click()
+$('returned').onchange=async e=>{
+  const file=e.target.files[0]
+  if(!file)return
+  const line=$('comparison')
+  try{
+    if(file.size>65536)throw Error('File exceeds 64 KiB')
+    const returned=JSON.parse(await file.text())
+    const fields={format:'file format',call:'performance',source:'Knolo citation',sheet:'cue sheet',result:'schedule or outage'}
+    for(const [key,title] of Object.entries(fields)){
+      if(!sameData(decision[key],returned?.[key]))throw Error('Different '+title)
+    }
+    if(!sameData(decision,returned))throw Error('Unexpected fields')
+    line.className='muted'
+    line.textContent='Match. This decision agrees with the loaded sheet, performance and outage. Verify the receipt separately with the agent.'
+  }catch(error){
+    line.className='error'
+    line.textContent='Decision rejected. '+error.message
+  }finally{line.hidden=false;e.target.value=''}
+}
+$('download').onclick=()=>save('decision-'+call+(missing?'-without-'+missing:''),decision)
+$('save').onclick=()=>save('sheet',sheet)
+$('print').onclick=()=>window.print()
+const list=s=>s.split(',').map(p=>p.trim())
+function addRow(c){
+  const tr=document.createElement('tr')
+  for(const [key,title] of Object.entries({id:'Cue ID',start:'Start',end:'End',enter:'Entrance',exit:'Exit',allowed:'Eligible mics',max:'Max delay'})){
+    const wing=['enter','exit'].includes(key)
+    const el=document.createElement(wing?'select':'input')
+    if(wing)el.innerHTML='<option>L</option><option>R</option>'
+    if(['start','end','max'].includes(key)){
+      el.type='number';el.min=0;el.max=key==='max'?30:1440
+    }
+    el.required=true
+    el.setAttribute('aria-label',title)
+    el.value=c[key]
+    tr.insertCell().append(el)
+  }
+  const remove=document.createElement('button')
+  remove.type='button';remove.textContent='×';remove.setAttribute('aria-label','Remove cue')
+  remove.onclick=()=>{tr.remove();$('add').disabled=false}
+  tr.insertCell().append(remove)
+  $('fields').append(tr)
+  $('add').disabled=$('fields').rows.length>=12
+}
+$('edit').onclick=()=>{
+  $('packs').value=sheet.packs.join(',')
+  $('fields').replaceChildren()
+  sheet.cues.forEach(addRow)
+  $('problem').textContent=''
+  $('editor').showModal()
+}
+$('add').onclick=()=>addRow({id:'',start:0,end:1,enter:'L',exit:'L',allowed:$('packs').value,max:0})
+$('cancel').onclick=()=>$('editor').close()
+$('form').onsubmit=e=>{
+  e.preventDefault()
+  try{
+    const cues=Array.from($('fields').rows,tr=>{
+      const [id,start,end,enter,exit,allowed,max]=Array.from(tr.querySelectorAll('input,select'),el=>el.value.trim())
+      return {id,start:+start,end:+end,enter,exit,allowed:list(allowed),max:+max}
+    })
+    update({packs:list($('packs').value),cues})
+    $('editor').close()
+  }catch(error){$('problem').textContent=error.message}
+}
 render()
-</script></html>
+
+</script>
+</body>
+</html>

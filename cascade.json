@@ -1,0 +1,78 @@
+{
+  "packs": [
+    "A",
+    "B",
+    "C"
+  ],
+  "cues": [
+    {
+      "id": "Noor",
+      "start": 0,
+      "end": 5,
+      "enter": "L",
+      "exit": "R",
+      "allowed": [
+        "A",
+        "C"
+      ],
+      "max": 0
+    },
+    {
+      "id": "Ali",
+      "start": 1,
+      "end": 6,
+      "enter": "R",
+      "exit": "L",
+      "allowed": [
+        "B",
+        "C"
+      ],
+      "max": 0
+    },
+    {
+      "id": "Bea",
+      "start": 8,
+      "end": 12,
+      "enter": "L",
+      "exit": "R",
+      "allowed": [
+        "A"
+      ],
+      "max": 2
+    },
+    {
+      "id": "Jin",
+      "start": 8,
+      "end": 14,
+      "enter": "R",
+      "exit": "L",
+      "allowed": [
+        "B"
+      ],
+      "max": 1
+    },
+    {
+      "id": "Lina",
+      "start": 15,
+      "end": 18,
+      "enter": "L",
+      "exit": "L",
+      "allowed": [
+        "A"
+      ],
+      "max": 3
+    },
+    {
+      "id": "Ray",
+      "start": 16,
+      "end": 20,
+      "enter": "L",
+      "exit": "R",
+      "allowed": [
+        "B",
+        "C"
+      ],
+      "max": 2
+    }
+  ]
+}
