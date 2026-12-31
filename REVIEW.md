@@ -1,0 +1,55 @@
+# Three checks for an agent handoff
+
+Each example runs independently. The two pull requests use the same upstream base and separate branches. Use Node 24 and npm. Start each command block from a fresh Cue Relay checkout. Dependencies are needed for setup, then the demos run offline.
+
+## Which rule applies? · Lane 3
+
+[Open Cue Relay](https://haxzy-1.github.io/cue-relay/) and switch from Matinee to Evening. The time from June's exit to Sami's entrance is three minutes. Only the matinee card allows this crossing in three. Both receipts verify, so the caller must specify the performance.
+
+```sh
+npm ci --ignore-scripts
+npm test
+npm run evidence
+npm run audit
+```
+
+The [checker](agent.mjs) also rejects a proposal made for the wrong microphone outage or an edited start time. [Review the image pins and CLI outputs](README.md#evidence).
+
+## Which receipts should travel? · Lane 1
+
+For a comparison, a reviewer asks for both cards. [PR #5018](https://github.com/HiveForensics-AI/knolo-core/pull/5018) selects the fewest verified files that contain both requested byte ranges. The [replay script](proof/select.mjs) first gives it only the separate receipts, then adds a [third candidate](proof/both.receipt.json) from the caller-redacted search `prompt desk`.
+
+```sh
+git clone --single-branch --branch feat/select-receipt-spans https://github.com/haxzy-1/knolo-core.git ../knolo-select
+git -C ../knolo-select switch --detach 1d586485b65c852f9a614be794c3bacf907443a4
+npm ci --prefix ../knolo-select --ignore-scripts
+npm run build --prefix ../knolo-select --workspace @knolo/core
+node proof/select.mjs ../knolo-select/packages/cli/bin/knolo.mjs
+```
+
+| Candidate files | Selected | Receipt bytes |
+| --- | --- | ---: |
+| Matinee and evening | Both original receipts | 5,828 |
+| Originals plus combined search | Combined receipt alone | 3,435 |
+
+The shared image is excluded in both rows. This saves 2,393 bytes for this request. The script checks the file digest against `receipt cite`. This is a comparison of passages. For a decision about one show, Cue Relay still requires its specific query.
+
+## Does the quote answer this question? · Lane 2
+
+[PR #5136](https://github.com/HiveForensics-AI/knolo-core/pull/5136) uses Ax with Knolo's existing Glama refund policy. A scripted provider first picks a genuine monthly quote for an annual customer. The real Ax assertion requests a correction using the same search. The accepted annual quote covers bytes `[11, 66)`.
+
+```sh
+git clone --single-branch --branch feat/ax-evidence https://github.com/haxzy-1/knolo-core.git ../knolo-ax
+git -C ../knolo-ax switch --detach 0c0f0b8640a4d6714b1e38335b932c0895c2e2e0
+cd ../knolo-ax
+npm ci --ignore-scripts
+npm run build --workspace @knolo/core
+npm run build --workspace @knolo/tools
+npm ci --prefix examples/ax --ignore-scripts
+node examples/ax/demo.mjs
+node --test examples/ax/smoke.test.mjs
+```
+
+Expect two attempts and the 30-day line. The host checks literal phrases and byte ranges. It cannot establish the truth of a claim. The tests include an independent CLI replay, a swapped receipt and two simultaneous questions.
+
+All three contributions use Apache-2.0 and were built with OpenAI Codex assistance for [Knolo challenge #294](https://github.com/HiveForensics-AI/knolo-core/issues/294).

@@ -2,9 +2,9 @@
 
 **A microphone fails minutes before curtain. Which entrances have to move?** Cue Relay finds the least total delay under a theatre’s handoff rules, explains conflicts and exports a proposal that another agent can replay against the original schedule and a pinned Knolo image.
 
-**[Download the offline desk](https://github.com/haxzy-1/cue-relay/raw/refs/heads/main/index.html)** · [Example sheet](cascade.json) · [Evidence](proof) · [Planner and file format](GUIDE.md)
+**[Try the live desk](https://haxzy-1.github.io/cue-relay/)** · [Download for offline use](https://github.com/haxzy-1/cue-relay/raw/refs/heads/main/index.html) · [Example sheet](cascade.json) · [Evidence](proof) · [Planner guide](GUIDE.md)
 
-Save `index.html` and open it in a browser. The desk runs locally with no account, uploads or installation.
+The desk runs locally with no account, uploads or installation. For the Knolo challenge, [replay all three contributions](REVIEW.md) using the exact revisions tested.
 
 ## Try two decisions
 
