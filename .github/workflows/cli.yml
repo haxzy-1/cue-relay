@@ -1,0 +1,36 @@
+name: Full CLI suite for the pinned receipt selector
+on:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/cli.yml']
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  cli:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest, macos-latest]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 20
+    steps:
+      - name: Get the exact Lane 1 revision
+        uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
+        with:
+          repository: haxzy-1/knolo-core
+          ref: 1d586485b65c852f9a614be794c3bacf907443a4
+          persist-credentials: false
+      - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6
+        with:
+          node-version: '20'
+          package-manager-cache: false
+      - run: npm ci --ignore-scripts --no-fund --no-audit
+      - name: Build the box fixture used by the CLI suite
+        run: npm run build --workspace @knolo/box
+      - name: Run the complete CLI package test command
+        run: npm run test --workspace @knolo/cli
+      - name: Check receipt input handling separately
+        run: node --test packages/cli/test/receipt-io-hardening.test.mjs
