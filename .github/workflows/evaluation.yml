@@ -1,0 +1,71 @@
+name: Check evaluation evidence against staging
+on:
+  push:
+    branches: [main]
+    paths: ['experiment/**', '.github/workflows/evaluation.yml', 'audit.html']
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  audit:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 15
+    defaults:
+      run:
+        shell: bash
+    env:
+      NPM_CONFIG_AUDIT: 'false'
+      NPM_CONFIG_FUND: 'false'
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6
+        with:
+          node-version: '24'
+          package-manager-cache: false
+      - name: Check out the evaluation change
+        uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09
+        with:
+          repository: haxzy-1/knolo-core
+          ref: 9669082e7052fb0a32762d5ec0513bf1d9b4ae60
+          path: .review/evaluation
+          persist-credentials: false
+      - name: Build the local tools and replay fresh and archived results
+        run: |
+          cd .review/evaluation
+          npm ci --ignore-scripts
+          npm run build --workspace @knolo/core
+          npm run build --workspace @knolo/tools
+          npm run build --workspace @knolo/box
+          node --test packages/cli/test/eval.test.mjs packages/cli/test/receipt.test.mjs packages/cli/test/receipt-io-hardening.test.mjs
+          node --test trustbench/test.mjs
+          cd ../..
+          node experiment/check.mjs .review/evaluation
+      - name: Run the CLI package suite on the evaluation change
+        working-directory: .review/evaluation
+        run: npm run test --workspace @knolo/cli
+      - name: Check out the selector on the same staging base
+        uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09
+        with:
+          repository: haxzy-1/knolo-core
+          ref: a353b698cda48b53650ed30f3af0ac478cd09b89
+          path: .review/port
+          persist-credentials: false
+      - name: Check selector compatibility with staging, including journal and report
+        run: |
+          cd .review/port
+          npm ci --ignore-scripts
+          npm run build --workspace @knolo/core
+          npm run build --workspace @knolo/tools
+          node --test packages/cli/test/receipt.test.mjs packages/cli/test/receipt-io-hardening.test.mjs packages/cli/test/receipt-report.test.mjs packages/cli/test/receipt-journal.test.mjs
+          cd ../..
+          npm ci --ignore-scripts
+          node review/parity.mjs .review/port
+          node proof/select.mjs .review/port/packages/cli/bin/knolo.mjs

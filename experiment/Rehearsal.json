@@ -1,0 +1,406 @@
+{
+  "version": "knolo-eval-results-v1",
+  "questionSetSha256": "650b7411945475f93ee085fc0d8e85e1399c7ac9ac286c050adbc7d613d01fab",
+  "system": {
+    "label": "Rehearsal",
+    "model": null,
+    "pack": {
+      "byteSha256": "122a7b27e2187bfefa45ccb6e769b70b85330c13fb33f3d90f3018cbcd6c7b2e",
+      "stateRoot": "sha256-ae2fc422f9028e215639b85d156cd81c7b6c552f57ef4391b82ee5e064405077"
+    }
+  },
+  "startedAt": "2027-01-01T13:28:48.454Z",
+  "finishedAt": "2027-01-01T13:28:48.508Z",
+  "results": [
+    {
+      "id": "matinee",
+      "question": "relaymatinee",
+      "answer": "source: src/matinee/SKILL.md\nlocator: lines 1-4\n\nRelaymatinee · prompt desk · fictional house call\n{\"call\":\"matinee\",\"minutes\":{\"LL\":2,\"LR\":2,\"RL\":3,\"RR\":2}}\nThe cross passage is open. Read the first letter as the exit wing and the second as the next entrance wing. These times include the entire handoff. A pack ready at the cue minute may be used. Select by call, never by the more convenient transfer time.",
+      "abstained": false,
+      "citations": [
+        "src/matinee/SKILL.md"
+      ],
+      "receiptIds": [
+        "qr_ff6f59a9decc47dbad70b8a0"
+      ],
+      "evidence": {
+        "bundle": {
+          "version": "knolo-receipt-bundle-v1",
+          "type": "openclaw-knolo-query-v1",
+          "pack": {
+            "byteSha256": "122a7b27e2187bfefa45ccb6e769b70b85330c13fb33f3d90f3018cbcd6c7b2e",
+            "stateRoot": "sha256-ae2fc422f9028e215639b85d156cd81c7b6c552f57ef4391b82ee5e064405077"
+          },
+          "principal": "box:reader",
+          "policy": {
+            "version": 1,
+            "default": "deny",
+            "rules": [
+              {
+                "effect": "allow",
+                "action": "query",
+                "principal": "box:reader",
+                "kind": "chunk"
+              },
+              {
+                "effect": "allow",
+                "action": "read",
+                "principal": "box:reader",
+                "kind": "chunk"
+              }
+            ]
+          },
+          "redacted": {
+            "caller": true
+          },
+          "receipt": {
+            "version": "openclaw-knolo-query-v1",
+            "receiptId": "qr_ff6f59a9decc47dbad70b8a0",
+            "createdAt": "2027-01-01T13:28:48.462Z",
+            "imageId": "eval",
+            "byteSha256": "122a7b27e2187bfefa45ccb6e769b70b85330c13fb33f3d90f3018cbcd6c7b2e",
+            "stateRoot": "sha256-ae2fc422f9028e215639b85d156cd81c7b6c552f57ef4391b82ee5e064405077",
+            "query": "relaymatinee",
+            "match": "all",
+            "hitCount": 1,
+            "durationMs": 7,
+            "queryResult": {
+              "version": 1,
+              "stateRoot": "sha256-ae2fc422f9028e215639b85d156cd81c7b6c552f57ef4391b82ee5e064405077",
+              "plan": {
+                "version": 1,
+                "source": "knowledge-image-v5",
+                "kind": "chunk",
+                "filters": [],
+                "search": null,
+                "limit": 5,
+                "textQuery": {
+                  "mode": "all",
+                  "terms": [
+                    {
+                      "text": "relaymatinee",
+                      "phrase": false
+                    }
+                  ],
+                  "rank": "relevance"
+                }
+              },
+              "planRoot": "sha256-94b007b04776fcbc7d29cbc47d6c8bb2186afe82ecbef1a375b90e3396d4c93c",
+              "hits": [
+                {
+                  "objectId": "sha256-1c29c348dd8857eed45b838dfebc70dfa951c89118ab587450a3a78bb937c3c1",
+                  "kind": "chunk"
+                }
+              ],
+              "resultRoot": "sha256-5e7a06f411792f59c377ff6473c2c6e4172e292bc0b5b8660b46dfeb775a6d61"
+            },
+            "authorization": {
+              "version": 1,
+              "stateRoot": "sha256-ae2fc422f9028e215639b85d156cd81c7b6c552f57ef4391b82ee5e064405077",
+              "policyRoot": "sha256-f8a22a5f1cc3700af15056343ba8372c80927fe5c618bd69a9ffeb46608df336",
+              "planRoot": "sha256-94b007b04776fcbc7d29cbc47d6c8bb2186afe82ecbef1a375b90e3396d4c93c",
+              "principal": "box:reader",
+              "action": "query",
+              "decision": "allow",
+              "allowedHits": [
+                {
+                  "objectId": "sha256-1c29c348dd8857eed45b838dfebc70dfa951c89118ab587450a3a78bb937c3c1",
+                  "kind": "chunk"
+                }
+              ],
+              "deniedHits": [],
+              "authorizationRoot": "sha256-2c8a76b80287bc8da07ca2b9c2a361787fa62c2c7e43d8fdf3df7867a8c1458b"
+            },
+            "returned": [
+              {
+                "objectId": "sha256-1c29c348dd8857eed45b838dfebc70dfa951c89118ab587450a3a78bb937c3c1",
+                "start": 0,
+                "end": 411
+              }
+            ],
+            "callerCommitment": "sha256-d2f9781db8062a0a1663d853928e77fc9c34e4ca23674517c842a6758dc06074",
+            "recordDigest": "sha256-b3b8bcce52b985e901bec122c4ba73d3d182d42a916f6ae2c00fda5a7d42a858"
+          }
+        },
+        "binding": {
+          "version": "knolo-verified-answer-v2",
+          "bundleSha256": "sha256-253fa4ad55e6aa15431d2fbe330ca62d8df158dc41c72317253655316d78f2c6",
+          "pack": {
+            "byteSha256": "122a7b27e2187bfefa45ccb6e769b70b85330c13fb33f3d90f3018cbcd6c7b2e",
+            "stateRoot": "sha256-ae2fc422f9028e215639b85d156cd81c7b6c552f57ef4391b82ee5e064405077"
+          },
+          "bundles": [
+            {
+              "bundleSha256": "sha256-253fa4ad55e6aa15431d2fbe330ca62d8df158dc41c72317253655316d78f2c6",
+              "pack": {
+                "byteSha256": "122a7b27e2187bfefa45ccb6e769b70b85330c13fb33f3d90f3018cbcd6c7b2e",
+                "stateRoot": "sha256-ae2fc422f9028e215639b85d156cd81c7b6c552f57ef4391b82ee5e064405077"
+              }
+            }
+          ],
+          "answerSha256": "sha256-6424a14f08c42ee480edef3cb3fb99955cf094deccf19c6e1486b6f6fdcb1114",
+          "receipts": [
+            {
+              "receiptId": "qr_ff6f59a9decc47dbad70b8a0",
+              "receiptSha256": "b3b8bcce52b985e901bec122c4ba73d3d182d42a916f6ae2c00fda5a7d42a858"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "evening",
+      "question": "relayevening",
+      "answer": "source: src/evening/SKILL.md\nlocator: lines 1-4\n\nRelayevening · prompt desk · fictional house call\n{\"call\":\"evening\",\"minutes\":{\"LL\":2,\"LR\":2,\"RL\":3,\"RR\":2}}\nThe cross passage is open. Read the first letter as the exit wing and the second as the next entrance wing. These times include the entire handoff. A pack ready at the cue minute may be used. Select by call, never by the more convenient transfer time.",
+      "abstained": false,
+      "citations": [
+        "src/evening/SKILL.md"
+      ],
+      "receiptIds": [
+        "qr_008c2de14dbd48b3bb6ccd91"
+      ],
+      "evidence": {
+        "bundle": {
+          "version": "knolo-receipt-bundle-v1",
+          "type": "openclaw-knolo-query-v1",
+          "pack": {
+            "byteSha256": "122a7b27e2187bfefa45ccb6e769b70b85330c13fb33f3d90f3018cbcd6c7b2e",
+            "stateRoot": "sha256-ae2fc422f9028e215639b85d156cd81c7b6c552f57ef4391b82ee5e064405077"
+          },
+          "principal": "box:reader",
+          "policy": {
+            "version": 1,
+            "default": "deny",
+            "rules": [
+              {
+                "effect": "allow",
+                "action": "query",
+                "principal": "box:reader",
+                "kind": "chunk"
+              },
+              {
+                "effect": "allow",
+                "action": "read",
+                "principal": "box:reader",
+                "kind": "chunk"
+              }
+            ]
+          },
+          "redacted": {
+            "caller": true
+          },
+          "receipt": {
+            "version": "openclaw-knolo-query-v1",
+            "receiptId": "qr_008c2de14dbd48b3bb6ccd91",
+            "createdAt": "2027-01-01T13:28:48.486Z",
+            "imageId": "eval",
+            "byteSha256": "122a7b27e2187bfefa45ccb6e769b70b85330c13fb33f3d90f3018cbcd6c7b2e",
+            "stateRoot": "sha256-ae2fc422f9028e215639b85d156cd81c7b6c552f57ef4391b82ee5e064405077",
+            "query": "relayevening",
+            "match": "all",
+            "hitCount": 1,
+            "durationMs": 2,
+            "queryResult": {
+              "version": 1,
+              "stateRoot": "sha256-ae2fc422f9028e215639b85d156cd81c7b6c552f57ef4391b82ee5e064405077",
+              "plan": {
+                "version": 1,
+                "source": "knowledge-image-v5",
+                "kind": "chunk",
+                "filters": [],
+                "search": null,
+                "limit": 5,
+                "textQuery": {
+                  "mode": "all",
+                  "terms": [
+                    {
+                      "text": "relayevening",
+                      "phrase": false
+                    }
+                  ],
+                  "rank": "relevance"
+                }
+              },
+              "planRoot": "sha256-6ecac65ada8f130997ee9ccb8f9305a58561e579d34b45b07889e70a0401fe4f",
+              "hits": [
+                {
+                  "objectId": "sha256-bd268032bb2cfa9f79fa449b48ac9fbddc56654fc88b69fd66d3a210995a0e9b",
+                  "kind": "chunk"
+                }
+              ],
+              "resultRoot": "sha256-b5c2adb3a328ea157db64531ada760cf0a010d13efd1195e04ddc5623b4984b7"
+            },
+            "authorization": {
+              "version": 1,
+              "stateRoot": "sha256-ae2fc422f9028e215639b85d156cd81c7b6c552f57ef4391b82ee5e064405077",
+              "policyRoot": "sha256-f8a22a5f1cc3700af15056343ba8372c80927fe5c618bd69a9ffeb46608df336",
+              "planRoot": "sha256-6ecac65ada8f130997ee9ccb8f9305a58561e579d34b45b07889e70a0401fe4f",
+              "principal": "box:reader",
+              "action": "query",
+              "decision": "allow",
+              "allowedHits": [
+                {
+                  "objectId": "sha256-bd268032bb2cfa9f79fa449b48ac9fbddc56654fc88b69fd66d3a210995a0e9b",
+                  "kind": "chunk"
+                }
+              ],
+              "deniedHits": [],
+              "authorizationRoot": "sha256-efc3b0b9c9e8ddf3ee4f4f809bf49eec411ceb6917b628be3907ba5df4a5baac"
+            },
+            "returned": [
+              {
+                "objectId": "sha256-bd268032bb2cfa9f79fa449b48ac9fbddc56654fc88b69fd66d3a210995a0e9b",
+                "start": 0,
+                "end": 411
+              }
+            ],
+            "callerCommitment": "sha256-03214e5195c356d34b251e2f02ee7f2acccf02a17a0debb2b0587463423c2b70",
+            "recordDigest": "sha256-198456b4861c380252086e31727f9485fd7cc7584992f401f0359160e6237bbc"
+          }
+        },
+        "binding": {
+          "version": "knolo-verified-answer-v2",
+          "bundleSha256": "sha256-5646d0374070d5fe9a3de6186eea957e4caca06f2a074b36e5f4cf2ac94ef200",
+          "pack": {
+            "byteSha256": "122a7b27e2187bfefa45ccb6e769b70b85330c13fb33f3d90f3018cbcd6c7b2e",
+            "stateRoot": "sha256-ae2fc422f9028e215639b85d156cd81c7b6c552f57ef4391b82ee5e064405077"
+          },
+          "bundles": [
+            {
+              "bundleSha256": "sha256-5646d0374070d5fe9a3de6186eea957e4caca06f2a074b36e5f4cf2ac94ef200",
+              "pack": {
+                "byteSha256": "122a7b27e2187bfefa45ccb6e769b70b85330c13fb33f3d90f3018cbcd6c7b2e",
+                "stateRoot": "sha256-ae2fc422f9028e215639b85d156cd81c7b6c552f57ef4391b82ee5e064405077"
+              }
+            }
+          ],
+          "answerSha256": "sha256-079885dd8c7f9e01ae977db3399bc5523e314dc789b8485fef7b1fbf5ff5c3a8",
+          "receipts": [
+            {
+              "receiptId": "qr_008c2de14dbd48b3bb6ccd91",
+              "receiptSha256": "198456b4861c380252086e31727f9485fd7cc7584992f401f0359160e6237bbc"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "midnight",
+      "question": "relaymidnight",
+      "answer": "",
+      "abstained": true,
+      "citations": [],
+      "receiptIds": [
+        "qr_bd3eaa840fa34ce58db30cf6"
+      ],
+      "evidence": {
+        "bundle": {
+          "version": "knolo-receipt-bundle-v1",
+          "type": "openclaw-knolo-query-v1",
+          "pack": {
+            "byteSha256": "122a7b27e2187bfefa45ccb6e769b70b85330c13fb33f3d90f3018cbcd6c7b2e",
+            "stateRoot": "sha256-ae2fc422f9028e215639b85d156cd81c7b6c552f57ef4391b82ee5e064405077"
+          },
+          "principal": "box:reader",
+          "policy": {
+            "version": 1,
+            "default": "deny",
+            "rules": [
+              {
+                "effect": "allow",
+                "action": "query",
+                "principal": "box:reader",
+                "kind": "chunk"
+              },
+              {
+                "effect": "allow",
+                "action": "read",
+                "principal": "box:reader",
+                "kind": "chunk"
+              }
+            ]
+          },
+          "redacted": {
+            "caller": true
+          },
+          "receipt": {
+            "version": "openclaw-knolo-query-v1",
+            "receiptId": "qr_bd3eaa840fa34ce58db30cf6",
+            "createdAt": "2027-01-01T13:28:48.500Z",
+            "imageId": "eval",
+            "byteSha256": "122a7b27e2187bfefa45ccb6e769b70b85330c13fb33f3d90f3018cbcd6c7b2e",
+            "stateRoot": "sha256-ae2fc422f9028e215639b85d156cd81c7b6c552f57ef4391b82ee5e064405077",
+            "query": "relaymidnight",
+            "match": "none",
+            "hitCount": 0,
+            "durationMs": 3,
+            "queryResult": {
+              "version": 1,
+              "stateRoot": "sha256-ae2fc422f9028e215639b85d156cd81c7b6c552f57ef4391b82ee5e064405077",
+              "plan": {
+                "version": 1,
+                "source": "knowledge-image-v5",
+                "kind": "chunk",
+                "filters": [],
+                "search": null,
+                "limit": 5,
+                "textQuery": {
+                  "mode": "all",
+                  "terms": [
+                    {
+                      "text": "relaymidnight",
+                      "phrase": false
+                    }
+                  ],
+                  "rank": "relevance"
+                }
+              },
+              "planRoot": "sha256-33c63045ae9a4f301db9e4b5f1b75dde73b314dafa9e7351a8986e32733eb73f",
+              "hits": [],
+              "resultRoot": "sha256-231e7294008ba090e8d3aeec7476c26084b3786a946f428301a1f23f4937720e"
+            },
+            "authorization": {
+              "version": 1,
+              "stateRoot": "sha256-ae2fc422f9028e215639b85d156cd81c7b6c552f57ef4391b82ee5e064405077",
+              "policyRoot": "sha256-f8a22a5f1cc3700af15056343ba8372c80927fe5c618bd69a9ffeb46608df336",
+              "planRoot": "sha256-33c63045ae9a4f301db9e4b5f1b75dde73b314dafa9e7351a8986e32733eb73f",
+              "principal": "box:reader",
+              "action": "query",
+              "decision": "allow",
+              "allowedHits": [],
+              "deniedHits": [],
+              "authorizationRoot": "sha256-a0d29d7a722833828eaf67e01c156954eb66765576f3bb76ae045ca11c619406"
+            },
+            "returned": [],
+            "callerCommitment": "sha256-c9800d18be2eac0bbcf1d6d85c9e71746e1a09d6f702d9ac8c490bf1db7db2cb",
+            "recordDigest": "sha256-c346c581bb6a94f7644488072d128d47bf753d85ae254253ac6a3f74b7d3c9b0"
+          }
+        },
+        "binding": {
+          "version": "knolo-verified-answer-v2",
+          "bundleSha256": "sha256-b4bf7ae546ca5632d28632ee3b78e8218c8623445f46e4bdab73a3051ff5e2b6",
+          "pack": {
+            "byteSha256": "122a7b27e2187bfefa45ccb6e769b70b85330c13fb33f3d90f3018cbcd6c7b2e",
+            "stateRoot": "sha256-ae2fc422f9028e215639b85d156cd81c7b6c552f57ef4391b82ee5e064405077"
+          },
+          "bundles": [
+            {
+              "bundleSha256": "sha256-b4bf7ae546ca5632d28632ee3b78e8218c8623445f46e4bdab73a3051ff5e2b6",
+              "pack": {
+                "byteSha256": "122a7b27e2187bfefa45ccb6e769b70b85330c13fb33f3d90f3018cbcd6c7b2e",
+                "stateRoot": "sha256-ae2fc422f9028e215639b85d156cd81c7b6c552f57ef4391b82ee5e064405077"
+              }
+            }
+          ],
+          "answerSha256": "sha256-e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "receipts": [
+            {
+              "receiptId": "qr_bd3eaa840fa34ce58db30cf6",
+              "receiptSha256": "c346c581bb6a94f7644488072d128d47bf753d85ae254253ac6a3f74b7d3c9b0"
+            }
+          ]
+        }
+      }
+    }
+  ]
+}

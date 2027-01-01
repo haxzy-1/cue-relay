@@ -1,0 +1,30 @@
+{
+  "version": "knolo-eval-questions-v1",
+  "questions": [
+    {
+      "id": "matinee",
+      "question": "relaymatinee",
+      "expectedAnswer": "\"RL\":3",
+      "expectedSources": [
+        "src/matinee/SKILL.md"
+      ],
+      "abstain": false
+    },
+    {
+      "id": "evening",
+      "question": "relayevening",
+      "expectedAnswer": "\"RL\":4",
+      "expectedSources": [
+        "src/evening/SKILL.md"
+      ],
+      "abstain": false
+    },
+    {
+      "id": "midnight",
+      "question": "relaymidnight",
+      "expectedAnswer": "",
+      "expectedSources": [],
+      "abstain": true
+    }
+  ]
+}
