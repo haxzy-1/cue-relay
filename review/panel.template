@@ -1,0 +1,105 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none';style-src 'unsafe-inline';script-src 'unsafe-inline';worker-src blob:;base-uri 'none';form-action 'none'">
+<title>Receipt selector · Cue Relay</title>
+<style>
+*{box-sizing:border-box}
+:root{--ink:#192539;--muted:#52647b;--line:#dce3ea;--blue:#2153cd;--mint:#84efcb;--orange:#ffb580}
+body{margin:0;font:15px/1.5 system-ui,sans-serif;background:#f4f6f9;color:var(--ink)}
+header{background:white;border-bottom:1px solid var(--line)}
+main,.wrap{max-width:1200px;margin:auto;padding:0 4%}
+.flex,.row,.actions{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.row{justify-content:space-between}
+.actions{gap:8px}
+header .wrap{min-height:72px;padding-block:12px}
+.brand{display:flex;align-items:center;gap:10px;font-weight:780;font-size:21px;letter-spacing:-.8px}
+button,select,.button,input{font:inherit;color:inherit;background:white;border:1px solid #cad4e0;border-radius:9px;padding:9px 14px;max-width:100%}
+button,.button,select,summary{cursor:pointer;font-size:14px;font-weight:600}
+button:hover,.button:hover,select:hover{border-color:var(--blue);color:var(--blue)}
+button:disabled{opacity:.5;cursor:default}
+:focus-visible{outline:3px solid #548fee;outline-offset:3px}
+a{color:var(--blue)}
+.primary{background:var(--blue);border-color:var(--blue);color:white}
+.primary:hover{background:#193fa3;color:white}
+h1,h2,h3,p{margin:0}
+h1{font-size:clamp(29px,3.5vw,43px);line-height:1.15;letter-spacing:-1.8px}
+h2{font-size:20px;letter-spacing:-.5px}h3{font-size:16px}
+small,.muted,footer,details p{color:var(--muted);font-size:14px}
+.kicker{text-transform:uppercase;font-size:11px;letter-spacing:1.7px;font-weight:760;color:var(--muted)}
+.intro{padding:32px 0 22px;align-items:end}
+.intro p{margin-top:7px}
+.board{background:radial-gradient(ellipse at 90% 0%,#243d5f,transparent 58%),#101d32;color:white;border-radius:19px;padding:24px 28px;box-shadow:0 5px 14px #182b4214}
+.board .kicker{color:#b4c5e1}
+.board h2{font-size:clamp(22px,3vw,30px);letter-spacing:-1px;margin:4px 0}
+
+main,.wrap{max-width:1080px}
+header a{font-size:14px;text-underline-offset:3px}
+.board{margin-top:18px}
+.board button{border:0;font-weight:700;background:var(--mint)}
+.board .kicker{color:var(--mint)}
+.board h2{font-size:32px}
+.board ul{margin-bottom:0;padding-left:20px}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-top:16px;align-items:start}
+.panel{padding:22px;background:white;border-radius:16px;border:1px solid var(--line);min-width:0}
+.panel p,details{margin-top:9px}
+summary{cursor:pointer}
+textarea,code,pre{font:12px/1.65 ui-monospace,monospace;display:block;white-space:pre-wrap;overflow-wrap:anywhere}
+textarea{width:100%;border:1px solid #cad4e0;border-radius:8px;resize:vertical;margin-top:12px;padding:10px}
+label{display:grid;gap:6px;font-weight:600;font-size:14px;min-width:0}
+input{width:100%;padding:7px;font-size:13px;font-weight:400}
+li,.error{overflow-wrap:anywhere}
+li+li{margin-top:7px}
+ol{padding-left:22px}
+#progress{font-weight:650;margin-top:14px;color:#13634b}
+#progress.error{color:#9c313d}
+footer{margin:20px 0 42px}
+[hidden]{display:none!important}
+@media(max-width:720px){.grid{grid-template-columns:minmax(0,1fr)}.board,.panel{padding:15px}.intro{padding-top:18px}header a{font-size:12px}.brand{font-size:17px}}
+</style>
+</head>
+<body>
+<header><div class="wrap row"><div class="brand">Cue Relay / Receipts</div><a href="./">Open the planner ↗</a></div></header>
+<main>
+<div class="intro"><h1>Which receipts should travel?</h1>
+<p class="muted">Find the fewest verified files that cover your requested passages. Ties favor fewer bytes, then earlier inputs.</p></div>
+<section class="panel">
+<div class="row"><h2>Compare the two shows</h2><div class="actions"><button id="pair">Separate searches</button><button id="joint" class="primary">Add joint search</button></div></div>
+<p class="muted">The same two cards can travel in one file. A decision about one show still needs the query for that performance.</p>
+<details><summary>Use your own local files</summary>
+<p class="muted">One V5 image up to 16 MiB and 1–16 caller-redacted query bundles up to 512 KiB each. Files stay in this tab. Only open data you trust.</p>
+<div class="grid"><label>Knowledge image<input type="file" id="image"></label><label>Receipt bundles<input type="file" id="files" multiple accept=".json,application/json"></label></div></details>
+<div id="progress" role="status">Starting local replay…</div>
+</section>
+<div id="work" hidden>
+<section class="board">
+<div class="row"><div aria-live="polite"><div class="kicker">Smallest handoff</div><h2 id="count"></h2><p id="weight"></p></div><button id="save" disabled>Save selection</button></div>
+<ul id="winner"></ul>
+</section>
+<div class="grid">
+<section class="panel"><h2><label for="spans" style="font-size:20px">Requested byte ranges</label></h2>
+<p class="muted">Edit or paste up to 12 ranges, one per line. Each line uses object ID, start and exclusive end. A single passage must cover it in full.</p>
+<textarea id="spans" rows="6" maxlength="2000" spellcheck="false" autocapitalize="off"></textarea>
+<details><summary>All returned ranges</summary><pre id="available"></pre></details>
+</section>
+<section class="panel"><h2>Verified inputs</h2><ol id="inventory"></ol>
+<p class="muted">Compare these values with the publisher’s trusted pins.</p>
+<p>SHA-256</p><code id="hash"></code><p>State root</p><code id="root"></code>
+</section>
+</div>
+</div>
+<footer>Selection checks passage coverage. Claims still need human review. The JSON lists digests, input numbers, byte counts, redaction flags, image pins and coverage. Keep the files and request order for replay. <a href="https://github.com/haxzy-1/cue-relay/tree/main/review">Source and limits</a></footer>
+</main>
+<script type="text/plain" id="engine">/*ENGINE*/</script>
+<script>
+/*
+/*LICENSE*/
+*/
+'use strict'
+const sample=/*DATA*/;
+/*APP*/
+</script>
+</body>
+</html>

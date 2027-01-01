@@ -20,14 +20,22 @@ for(const call of ['matinee','evening']){
   assert.deepEqual(check(model.input,rule),decision)
   assert.equal(plan(model.input,rule).minutes,decision.delay)
 }
-const app=buildSync({absWorkingDir:fileURLToPath(new URL('.',import.meta.url)),
-  entryPoints:['desk.js'],bundle:true,platform:'browser',format:'iife',
-  target:'es2022',minify:true,write:false,legalComments:'inline'}).outputFiles[0].text
-const html=read('desk.template').replaceAll('\r\n','\n')
-  .replace('/*LICENSE*/',()=>['NOTICE','LICENSE'].map(f=>read(f).replaceAll('\r\n','\n')).join('\n'))
-  .replace('/*DATA*/',()=>JSON.stringify(model).replaceAll('<','\\u003c'))
-  .replace('/*APP*/',()=>app)
-const dest=new URL('index.html',import.meta.url)
-if(process.argv.includes('--check')){
-  assert.ok(read('index.html').replaceAll('\r\n','\n')===html,'Run node show.mjs to refresh the desk')
-}else writeFileSync(dest,html)
+function bundle(entry){
+  return buildSync({absWorkingDir:fileURLToPath(new URL('.',import.meta.url)),
+    entryPoints:[entry],bundle:true,platform:'browser',format:'iife',
+    target:'es2022',minify:true,write:false,legalComments:'inline'}).outputFiles[0].text
+}
+function emit(dest,template,payload,entry,worker){
+  const html=read(template).replaceAll('\r\n','\n')
+    .replace('/*LICENSE*/',()=>['NOTICE','LICENSE'].map(f=>read(f).replaceAll('\r\n','\n')).join('\n'))
+    .replace('/*DATA*/',()=>JSON.stringify(payload).replaceAll('<','\\u003c'))
+    .replace('/*ENGINE*/',()=>bundle(worker))
+    .replace('/*APP*/',()=>bundle(entry))
+  if(process.argv.includes('--check')){
+    assert.ok(read(dest).replaceAll('\r\n','\n')===html,'Run node show.mjs to refresh '+dest)
+  }else writeFileSync(new URL(dest,import.meta.url),html)
+}
+emit('index.html','desk.template',model,'desk.js')
+const sample={image:model.image}
+for(const name of ['matinee','evening','both'])sample[name]=file('proof/'+name+'.receipt.json').toString('base64')
+emit('receipts.html','review/panel.template',sample,'review/panel.mjs','review/worker.mjs')

@@ -4,7 +4,9 @@
 
 **[Try the live desk](https://haxzy-1.github.io/cue-relay/)** · [Download for offline use](https://github.com/haxzy-1/cue-relay/raw/refs/heads/main/index.html) · [Example sheet](cascade.json) · [Evidence](proof) · [Planner guide](GUIDE.md)
 
-The desk runs locally with no account, uploads or installation. For the Knolo challenge, [replay all three contributions](REVIEW.md) using the exact revisions tested.
+**[Review your own Knolo receipts](https://haxzy-1.github.io/cue-relay/receipts.html)** · Find the fewest files that cover the passages a reviewer needs. [Inputs, limits and CLI comparison](review/README.md).
+
+Both pages run locally with no account, uploads or installation. For the Knolo challenge, [replay all three contributions](REVIEW.md) using the exact revisions tested.
 
 ## Try to fool the checker
 
@@ -38,6 +40,7 @@ The checker verifies the portable receipt and citation, mounts the pinned image 
 npm test           # two exhaustive oracles, receipt checks and a deterministic desk rebuild
 npm run evidence   # query, export, verify and cite both calls, reject a swapped card
 npm run audit      # run the two-agent exchange and three deliberate mismatches
+npm run browser    # optional offline UI checks with installed Chrome
 ```
 
 The [multi-cue oracle](planner.test.mjs) enumerates every assignment and permitted delay for **24,000 distinct small sheets**. It checks minimum delay, fewest moves, actual handoffs and deletion of each cue from each reported conflict. The seeded run yields 9,320 ready, 1,344 repairable and 13,336 blocked. A [separate suite](test.mjs) covers 400 single-delay fixtures. No network is needed after installation.

@@ -35,6 +35,8 @@ jobs:
           npm test
           npm run evidence
           npm run audit
+      - name: Exercise the two offline pages in Chrome
+        run: npm run browser
       - name: Get the receipt selector from PR 5018
         uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09
         with:
@@ -50,6 +52,7 @@ jobs:
           node --test packages/cli/test/receipt.test.mjs packages/cli/test/receipt-io-hardening.test.mjs
           cd ../..
           node proof/select.mjs .review/select/packages/cli/bin/knolo.mjs
+          node review/parity.mjs .review/select
       - name: Get the Ax integration from PR 5136
         uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09
         with:
