@@ -58,7 +58,7 @@ jobs:
         uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09
         with:
           repository: haxzy-1/knolo-core
-          ref: 0c0f0b8640a4d6714b1e38335b932c0895c2e2e0
+          ref: 07b3075d8fb32fa5a2ffe434b558140822ca1c38
           path: .review/ax
           persist-credentials: false
       - name: Test Ax with a scripted provider
@@ -71,3 +71,61 @@ jobs:
           node --test examples/ax/smoke.test.mjs
       - name: Correct the quote, select the evidence and check the decision
         run: node handoff.mjs .review/select .review/ax
+
+  combined:
+    name: Combined changes on staging · ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 15
+    defaults:
+      run:
+        shell: bash
+    env:
+      NPM_CONFIG_AUDIT: 'false'
+      NPM_CONFIG_FUND: 'false'
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6
+        with:
+          node-version: '24'
+          package-manager-cache: false
+      - name: Get the pinned upstream staging snapshot
+        uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09
+        with:
+          repository: HiveForensics-AI/knolo-core
+          ref: a6b5cd2fe26abe5187bf7457aa3fddc9e306e15f
+          path: .review/combined
+          persist-credentials: false
+      - name: Apply the three proposals and check the combined source tree
+        working-directory: .review/combined
+        run: |
+          selector=a353b698cda48b53650ed30f3af0ac478cd09b89
+          evaluation=9669082e7052fb0a32762d5ec0513bf1d9b4ae60
+          ax=0c0f0b8640a4d6714b1e38335b932c0895c2e2e0
+          journal_fix=07b3075d8fb32fa5a2ffe434b558140822ca1c38
+          git fetch --depth=3 --no-tags https://github.com/haxzy-1/knolo-core.git "$selector" "$evaluation" "$journal_fix"
+          git cherry-pick --no-commit "$selector" "$evaluation" "$ax" "$journal_fix"
+          test "$(git write-tree)" = f958c6501305d9c35a059058234da120b3d142fd
+      - name: Test the combined CLI, adapter and TrustBench fixtures
+        working-directory: .review/combined
+        run: |
+          npm ci --ignore-scripts
+          npm run build --workspace @knolo/core
+          npm run build --workspace @knolo/tools
+          npm run build --workspace @knolo/box
+          npm run build --workspace @knolo/runlog
+          npm run build --workspace @knolo/exchange
+          npm ci --prefix examples/ax --ignore-scripts
+          node --test packages/cli/test/receipt.test.mjs packages/cli/test/receipt-io-hardening.test.mjs packages/cli/test/eval.test.mjs packages/cli/test/receipt-report.test.mjs packages/cli/test/receipt-journal.test.mjs examples/ax/smoke.test.mjs trustbench/test.mjs
+      - name: Exercise all three features on one build
+        run: |
+          npm ci --ignore-scripts
+          node review/batch.mjs .review/combined
+          node review/parity.mjs .review/combined
+          node experiment/check.mjs .review/combined
+          node handoff.mjs .review/combined .review/combined

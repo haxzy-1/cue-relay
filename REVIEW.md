@@ -49,7 +49,7 @@ The shared image is excluded in both rows. This saves 2,393 bytes for this reque
 
 ```sh
 git clone --single-branch --branch feat/ax-evidence https://github.com/haxzy-1/knolo-core.git ../knolo-ax
-git -C ../knolo-ax switch --detach 0c0f0b8640a4d6714b1e38335b932c0895c2e2e0
+git -C ../knolo-ax switch --detach 07b3075d8fb32fa5a2ffe434b558140822ca1c38
 cd ../knolo-ax
 npm ci --ignore-scripts
 npm run build --workspace @knolo/core
@@ -70,5 +70,11 @@ After the setup above, return to the Cue Relay directory. Run `npm run handoff` 
 3. For the decision, query the specific performance independently over MCP. The returned table must equal the quoted rule. Accept the one-minute delay and reject the on-time answer from the other show.
 
 The demo writes temporary audit data and removes it on exit. No provider key or paid service is used.
+
+## Can the changes ship together?
+
+The [combined test](.github/workflows/replay.yml) starts from [upstream staging at a6b5cd2f](https://github.com/HiveForensics-AI/knolo-core/commit/a6b5cd2fe26abe5187bf7457aa3fddc9e306e15f). It applies the [staging version of the selector](https://github.com/haxzy-1/knolo-core/commit/a353b698cda48b53650ed30f3af0ac478cd09b89), the evaluation change and both commits of the Ax example. The staging version resolves overlapping help text and tests while keeping the selection algorithm identical. Ax counts query files specifically because a journal can share the directory.
+
+The job checks the resulting Git tree, runs 55 tests and repeats the batch, manifest, scoring and handoff exercises with the same build. [Separate checks](https://github.com/haxzy-1/cue-relay/actions/runs/53145568015) cover the evaluation change on its own base, including the full CLI package and the exact browser rebuild with its pinned core version.
 
 All three contributions use Apache-2.0 and were built with OpenAI Codex assistance for [Knolo challenge #294](https://github.com/HiveForensics-AI/knolo-core/issues/294).
