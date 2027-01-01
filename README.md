@@ -6,6 +6,10 @@
 
 The desk runs locally with no account, uploads or installation. For the Knolo challenge, [replay all three contributions](REVIEW.md) using the exact revisions tested.
 
+## Try to fool the checker
+
+[Open Test the proof](https://haxzy-1.github.io/cue-relay/#replay) and choose **Swap performances**. The other receipt passes Knolo replay. The desk rejects its query because it belongs to a different show. **Remove a search hit** fails earlier, during replay. **Change a start time** gets past retrieval and fails when the desk recomputes the schedule. These controls edit copies and leave your sheet alone.
+
 ## Try two decisions
 
 | In the desk | Expected result | Why |
@@ -14,7 +18,7 @@ The desk runs locally with no account, uploads or installation. For the Knolo ch
 | Understudy call → Evening → Without C | Bea +1, Lina +2 | Noor now needs A. It reaches Bea at 9 and Lina at 17. One lost mic propagates through two later entrances. |
 | Same show → Without A | Blocked | Lina only accepts A. More delay cannot replace a required mic. |
 
-Use **Edit cues** or **Import JSON** for another show. **Save sheet** keeps the input. **Export decision** records the selected call, unavailable mic, citation and result. Switch calls and use **Check file** to see why a genuine decision from another show fails. The browser compares saved data. The agent below checks the evidence through Knolo.
+Use **Edit cues** or **Import JSON** for another show. **Save sheet** keeps the input. **Export decision** records the selected call, unavailable mic, citation and result. Switch calls and use **Check file** to see why a genuine decision from another show fails. The browser runs Knolo’s [local verifier](replay.mjs) against the embedded image, checks the cited file digest and reads the rule from the returned bytes. The agent below also makes a fresh query over MCP.
 
 ## Verify a decision
 
@@ -31,7 +35,7 @@ The checker verifies the portable receipt and citation, mounts the pinned image 
 ## Reproduce the checks
 
 ```sh
-npm test           # two exhaustive oracles and a deterministic desk rebuild check
+npm test           # two exhaustive oracles, receipt checks and a deterministic desk rebuild
 npm run evidence   # query, export, verify and cite both calls, reject a swapped card
 npm run audit      # run the two-agent exchange and three deliberate mismatches
 ```

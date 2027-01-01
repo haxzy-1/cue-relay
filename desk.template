@@ -83,12 +83,22 @@ dialog .row{margin:14px 0}
 @media(max-width:860px){.grid{grid-template-columns:1fr}.board,.panel,dialog{padding:17px}.block span{display:none}.block{font-size:12px}.intro{padding-top:22px}.track,.axis{margin-left:58px}.lane{left:-58px;width:54px;font-size:11px}.legend{gap:10px}.tabs button{padding:7px 12px}.intro p{font-size:14px}}
 @media(max-width:500px){.brand{font-size:18px}header button,.intro button,.intro select{padding:8px 10px;font-size:13px}.board{border-radius:14px}.track{height:46px}.block{font-size:11px}.block b{overflow:hidden;text-overflow:ellipsis}.block span{display:none}.lane{font-size:10px}.legend{font-size:11px}.note{font-size:14px}}
 @media print{body,header,.board{background:white;color:black}.actions,.tabs,dialog,footer,aside,.plot,.legend,.intro p{display:none}.grid{display:block}.board,.panel{box-shadow:none;padding:8px 0;border:none}.note,.note b,.board .kicker{color:black}main,.wrap{padding:0}.scroll{overflow:visible}table{font-size:12px}tr{break-inside:avoid}}
+#replay{margin-top:18px;scroll-margin-top:16px}
+#trials button{font-size:13px;padding:7px 11px}
+#trials button[aria-pressed=true]{color:white;background:var(--blue);border-color:var(--blue)}
+#stages{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,245px),1fr));padding:0;gap:12px;list-style:none;margin-bottom:0}
+#stages li{padding:10px 14px;border-left:3px solid var(--line);color:var(--muted);background:#f6f8fb;font-size:14px;overflow-wrap:anywhere}
+#stages strong{display:block;margin-bottom:3px}
+#stages .pass{background:#effbf6;color:#18513f;border-color:#39aa84}
+#stages .stop{background:#fff2ef;color:#933339;border-color:#df6262}
+#jump{font-size:14px;color:#18513f;text-underline-offset:3px}
+@media print{#replay,#jump{display:none}}
 </style>
 </head>
 <body>
 <header><div class="wrap row">
 <div class="brand"><svg width="36" height="36" viewBox="0 0 36 36" aria-hidden="true"><rect width="36" height="36" rx="11" fill="#17335b"/><path d="M8 14h7l4-6v12l4-6h5" fill="none" stroke="#84efcb" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/><path d="M8 24h6m7 0h7" stroke="#ffb580" stroke-width="3" stroke-linecap="round"/></svg>Cue Relay</div>
-<div class="actions"><button id="import">Import JSON</button><input id="file" type="file" accept=".json,application/json" hidden><button class="primary" id="edit">Edit cues</button></div>
+<div class="actions"><a id="jump" href="#replay">Test the proof ↓</a><button id="import">Import JSON</button><input id="file" type="file" accept=".json,application/json" hidden><button class="primary" id="edit">Edit cues</button></div>
 </div></header>
 <main>
 <div class="row intro"><div><h1>Microphone handoffs</h1><p class="muted">Find the smallest timing change that gets every mic to its next entrance.</p></div>
@@ -110,8 +120,14 @@ dialog .row{margin:14px 0}
 </section>
 <aside class="panel"><h2>Mic failure drill</h2><p class="muted">Take one mic out of service to see how the crew could adapt.</p><div id="drills"></div></aside>
 </div>
+<section class="panel" id="replay" aria-labelledby="proofTitle">
+<div class="row"><div class="flex"><h2 id="proofTitle">Test the proof</h2><span id="verdict" role="status"></span></div>
+<div class="actions" id="trials" role="group" aria-label="Test a copy of this decision"><button id="original">Original</button><button id="swap">Swap performances</button><button id="trim">Remove a search hit</button><button id="editPlan">Change a start time</button></div></div>
+<p class="muted">Try a change on a copy. Can a valid receipt still give the wrong answer?</p>
+<ol id="stages" aria-live="polite"></ol>
+</section>
 <details class="panel"><summary>Which rule did the planner use?</summary><div id="source"></div>
-<p>The desk uses saved Knolo cards. To verify retrieval and recompute the exported decision, use the <a href="https://github.com/haxzy-1/cue-relay#verify-a-decision">agent instructions</a> with a trusted copy of the original sheet.</p></details>
+<p>This file contains the Knolo image, two redacted receipts and a local verifier. For an independent MCP query and decision check, use the <a href="https://github.com/haxzy-1/cue-relay#verify-a-decision">agent instructions</a> with a trusted copy of the original sheet.</p></details>
 <footer class="row"><span>Fictional theatre rules · Changes require crew approval · Schedules stay on this device</span><a href="https://github.com/haxzy-1/cue-relay">Source &amp; evidence ↗</a></footer>
 </main>
 <dialog id="editor" aria-labelledby="editTitle">
@@ -123,11 +139,19 @@ dialog .row{margin:14px 0}
 <p class="error" role="alert" id="problem"></p>
 <div class="row"><button type="button" id="add">+ Add cue</button><small>Up to 12 cues · 4 mics · 30 min per delay</small><button class="primary">Recalculate</button></div>
 </form></dialog>
+<noscript>Enable JavaScript to verify the cards and run the planner.</noscript>
 <script>
+/*
+/*LICENSE*/
+*/
 'use strict'
 const model=/*DATA*/
-/*SOLVER*/
+try{
 /*APP*/
+}catch(error){
+  document.querySelector('main').textContent='Desk unavailable. Verification or startup failed. '+error.message
+  document.querySelector('header .actions').hidden=true
+}
 </script>
 </body>
 </html>

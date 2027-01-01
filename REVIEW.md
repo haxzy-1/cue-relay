@@ -1,5 +1,7 @@
 # Three checks for an agent handoff
 
+[Try the verifier without installing anything](https://haxzy-1.github.io/cue-relay/#replay). Select **Swap performances**. The receipt passes replay and fails the performance check. Select **Change a start time** to see a proposal fail after both evidence checks pass.
+
 Each example runs independently. The two pull requests use the same upstream base and separate branches. Use Node 24 and npm. Start each command block from a fresh Cue Relay checkout. Dependencies are needed for setup, then the demos run offline.
 
 ## Which rule applies? · Lane 3
@@ -51,5 +53,15 @@ node --test examples/ax/smoke.test.mjs
 ```
 
 Expect two attempts and the 30-day line. The host checks literal phrases and byte ranges. It cannot establish the truth of a claim. The tests include an independent CLI replay, a swapped receipt and two simultaneous questions.
+
+## One exchange across all three lanes
+
+After the setup above, return to the Cue Relay directory. Run `npm run handoff` with the two checkouts beside it, or pass their locations to `node handoff.mjs PATH_TO_SELECT PATH_TO_AX`. [Read the assertions](handoff.mjs).
+
+1. Ask Ax for the evening rule. The scripted provider copies the actual matinee line and label from the prompt. Ax retries against the same search and gets the evening line. The host checks the exact quoted bytes through a separate authorized read.
+2. Export the new redacted search receipt. Give the selector this receipt and the two originals. It verifies every file and selects the fresh one to cover both cards for comparison.
+3. For the decision, query the specific performance independently over MCP. The returned table must equal the quoted rule. Accept the one-minute delay and reject the on-time answer from the other show.
+
+The demo writes temporary audit data and removes it on exit. No provider key or paid service is used.
 
 All three contributions use Apache-2.0 and were built with OpenAI Codex assistance for [Knolo challenge #294](https://github.com/HiveForensics-AI/knolo-core/issues/294).

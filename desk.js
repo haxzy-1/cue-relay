@@ -1,3 +1,11 @@
+import {normalize,plan,report} from './planner.mjs'
+import {inspect,readCard} from './replay.mjs'
+
+const proof={...model,bytes:Uint8Array.from(atob(model.image),c=>c.charCodeAt(0))}
+model.rules={}
+for(const call of ['evening','matinee']){
+  model.rules[call]=readCard(proof.bytes,proof.pin,proof.raw[call],proof.cites[call],call)
+}
 const $=id=>document.getElementById(id)
 let sheet=normalize(model.input),call='evening',missing=null,decision
 const names=ids=>ids.join(' · ')
@@ -31,6 +39,7 @@ function render(){
   $('comparison').hidden=true
   const card=model.rules[call],m=card.rule.minutes
   decision=report(sheet,card,missing)
+  trial('original')
   const r=decision.result,rows=r.schedule
   for(const c of ['evening','matinee'])$(c).setAttribute('aria-pressed',String(call===c))
   $('eyebrow').textContent=cap(call)+' · '+(missing?'Mic '+missing+' offline':'Full kit')+' · '+sheet.cues.length+' cues'
@@ -102,13 +111,41 @@ function save(name,data){
   a.click()
   setTimeout(()=>URL.revokeObjectURL(a.href),2000)
 }
-// Compare parsed data, ignoring object key order. Never load instructions
-// from the returned file or allow it to choose the call or the schedule.
-function sameData(a,b){
-  if(a===b)return true
-  if(!a||!b||typeof a!=='object'||typeof b!=='object'||Array.isArray(a)!==Array.isArray(b))return false
-  const keys=Object.keys(a)
-  return keys.length===Object.keys(b).length&&keys.every(k=>Object.hasOwn(b,k)&&sameData(a[k],b[k]))
+function trial(mode,submitted=decision){
+  let raw=proof.raw[call]
+  if(mode==='swap')raw=proof.raw[call==='evening'?'matinee':'evening']
+  if(mode==='trim'){
+    const copy=JSON.parse(raw)
+    copy.receipt.queryResult.hits=[]
+    raw=JSON.stringify(copy)
+  }
+  if(mode==='editPlan'){
+    const result={...decision.result}
+    if(result.schedule){
+      result.schedule=result.schedule.map((row,i)=>i?row:{...row,start:row.start+1})
+    }else result.status='ready'
+    submitted={...decision,result}
+  }
+  const outcome=inspect(proof,call,sheet,missing,submitted,raw)
+  const buttons=$('trials').querySelectorAll('button')
+  for(const button of buttons)button.setAttribute('aria-pressed',String(button.id===mode))
+  $('editPlan').textContent=decision.result.schedule?'Change a start time':'Claim ready'
+  const verdict=$('verdict')
+  verdict.className='tag'+(outcome.ok?'':' blocked')
+  verdict.textContent=(mode==='file'?'Your file · ':'')+(outcome.ok?'Match':'Rejected')
+  $('stages').replaceChildren()
+  for(const [i,title] of ['Receipt','Performance','Decision'].entries()){
+    const item=document.createElement('li'),heading=document.createElement('strong')
+    const failed=i===outcome.steps.length
+    item.className=outcome.steps[i]?'pass':failed?'stop':''
+    heading.textContent=(outcome.steps[i]?'✓ ':failed?'× ':'– ')+title
+    item.append(heading,outcome.steps[i]??(failed?outcome.reason:'Skipped'))
+    $('stages').append(item)
+  }
+  return outcome
+}
+for(const btn of $('trials').querySelectorAll('button')){
+  btn.onclick=()=>trial(btn.id)
 }
 $('compare').onclick=()=>$('returned').click()
 $('returned').onchange=async e=>{
@@ -116,15 +153,13 @@ $('returned').onchange=async e=>{
   if(!file)return
   const line=$('comparison')
   try{
+    trial('original')
     if(file.size>65536)throw Error('File exceeds 64 KiB')
     const returned=JSON.parse(await file.text())
-    const fields={format:'file format',call:'performance',source:'Knolo citation',sheet:'cue sheet',result:'schedule or outage'}
-    for(const [key,title] of Object.entries(fields)){
-      if(!sameData(decision[key],returned?.[key]))throw Error('Different '+title)
-    }
-    if(!sameData(decision,returned))throw Error('Unexpected fields')
+    const result=trial('file',returned)
+    if(!result.ok)throw Error(result.reason)
     line.className='muted'
-    line.textContent='Match. This decision agrees with the loaded sheet, performance and outage. Verify the receipt separately with the agent.'
+    line.textContent='Match. Verified the receipt and recomputed the decision using the current sheet, performance and outage.'
   }catch(error){
     line.className='error'
     line.textContent='Decision rejected. '+error.message

@@ -48,7 +48,7 @@ node agent.mjs check evening call.json returned.json
 node agent.mjs check matinee call.json returned.json
 ```
 
-The browser uses the same planner and bundled cards with no network requests. Regenerate it with `node show.mjs`. To check the saved evening evidence directly after installation, run
+The browser uses the same planner with no network requests. It runs @knolo/core on both redacted bundles at startup, verifies their pins and citations, then parses the rules in the returned image ranges. The planner stops if either check fails. **Test the proof** reruns the selected case on a copy. **Check file** checks the submitted decision against your controls. Trust the source of the desk itself. The embedded pins cannot protect against someone replacing the whole page. For an independent check, use a separate trusted checkout and the command-line agent. Regenerate the page with `node show.mjs`. To check the saved evening evidence directly after installation, run
 
 ```sh
 npx --no-install knolo receipt verify proof/evening.receipt.json --pack proof/house.v5
