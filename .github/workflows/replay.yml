@@ -1,0 +1,69 @@
+name: Replay all three lanes
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  replay:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 15
+    defaults:
+      run:
+        shell: bash
+    env:
+      NPM_CONFIG_AUDIT: 'false'
+      NPM_CONFIG_FUND: 'false'
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6
+        with:
+          node-version: '24'
+          package-manager-cache: false
+      - name: Test scheduling, rebuild the page and replay both calls over MCP
+        run: |
+          npm ci --ignore-scripts
+          npm test
+          npm run evidence
+          npm run audit
+      - name: Get the receipt selector from PR 5018
+        uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09
+        with:
+          repository: haxzy-1/knolo-core
+          ref: 1d586485b65c852f9a614be794c3bacf907443a4
+          path: .review/select
+          persist-credentials: false
+      - name: Test CLI receipt selection and verify both ranges
+        run: |
+          cd .review/select
+          npm ci --ignore-scripts
+          npm run build --workspace @knolo/core
+          node --test packages/cli/test/receipt.test.mjs packages/cli/test/receipt-io-hardening.test.mjs
+          cd ../..
+          node proof/select.mjs .review/select/packages/cli/bin/knolo.mjs
+      - name: Get the Ax integration from PR 5136
+        uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09
+        with:
+          repository: haxzy-1/knolo-core
+          ref: 0c0f0b8640a4d6714b1e38335b932c0895c2e2e0
+          path: .review/ax
+          persist-credentials: false
+      - name: Test Ax with a scripted provider
+        run: |
+          cd .review/ax
+          npm ci --ignore-scripts
+          npm run build --workspace @knolo/core
+          npm run build --workspace @knolo/tools
+          npm ci --prefix examples/ax --ignore-scripts
+          node --test examples/ax/smoke.test.mjs
+      - name: Correct the quote, select the evidence and check the decision
+        run: node handoff.mjs .review/select .review/ax
