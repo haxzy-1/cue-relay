@@ -1,0 +1,82 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; base-uri 'none'">
+<title>Cue Relay · The perfect score</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#f5f7fa;font:15px/1.55 system-ui,sans-serif;color:#16263b}
+main,nav{margin:auto;max-width:1000px;padding:0 4%}
+header{border-bottom:1px solid #dce4ef;background:white}
+nav,footer,.flex{display:flex;align-items:center;flex-wrap:wrap;gap:12px;justify-content:space-between}
+nav{min-height:66px}nav b{display:flex;align-items:center;gap:10px;font-size:19px;letter-spacing:-.6px}
+a{color:#2351b9;text-underline-offset:3px}
+h1,h2,p{margin:0}h1{font-size:clamp(30px,4.1vw,46px);letter-spacing:-1.8px;line-height:1.12;text-wrap:balance}
+h2{font-size:20px;letter-spacing:-.6px}
+.intro{margin:30px 0 20px}.intro p{margin-top:10px;max-width:740px;color:#465b73}
+.controls{display:grid;grid-template-columns:repeat(3,1fr);gap:7px;margin-bottom:16px}
+button{font:inherit;font-weight:650;cursor:pointer;padding:12px 4px;border-radius:10px;background:white;color:#263855;border:1px solid #cad4e0}
+button:hover{border-color:#2153cd}button[aria-pressed=true]{background:#204fb9;color:white;border-color:#204fb9}
+button:focus-visible,summary:focus-visible,a:focus-visible{outline:3px solid #e48c14;outline-offset:3px}
+.board{border-radius:18px;background:#132643;color:white;padding:22px 26px;margin-bottom:16px}
+.stats{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px}
+.stats>div+div{border-left:1px solid #ffffff35;padding-left:20px}
+.stats span{font-size:13px;color:#cdddf3}.stats strong{display:block;font-size:clamp(18px,3vw,32px);letter-spacing:-.7px}
+.board p{padding-top:13px;margin-top:12px;border-top:1px solid #ffffff38;color:#e5efff}
+.pass{color:#106951}.fail{color:#af3631}.board .pass{color:#89f1ce}.board .fail{color:#ffb789}
+.grid{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);gap:16px}
+.panel,details{background:white;border:1px solid #dbe2ee;border-radius:16px;padding:20px}
+.panel p,footer,.small{margin-top:6px;color:#52647c;font-size:14px}
+.timeline{margin-top:12px}.timeline label{font-size:13px;font-weight:650;display:block;margin:10px 0 4px}
+.track{background:#f0f4fa;border-radius:6px}.track div{background:#94ebce;color:#0c4635;padding:7px;border-radius:6px;font-size:13px;font-weight:700;text-align:center;white-space:nowrap}
+.track .mismatch{background:#ffd4b4;color:#803518}
+table{font-size:14px;width:100%;border-collapse:collapse;text-align:left;margin-top:10px}
+td,th{padding:9px 3px}td{border-top:1px solid #dce4ee;font-weight:610}th{font-size:12px;font-weight:550;color:#465b73}
+details{margin-top:16px}summary{font-weight:650;cursor:pointer}
+pre{font-size:12px;white-space:pre-wrap;overflow-wrap:anywhere}
+footer{padding:12px 0 24px}
+@media(max-width:740px){.grid{grid-template-columns:1fr}.stats>div+div{padding-left:9px}.board,.panel,details{padding:16px}.stats span{font-size:12px}.controls button{font-size:13px}.stats strong{font-size:18px}.stats{grid-template-columns:.77fr 1fr 1fr}.intro{margin-top:22px}nav{font-size:13px}}
+@media(max-width:390px){.stats strong{font-size:16px}.stats span{font-size:11px}.board{padding:12px}.stats>div+div{padding-left:5px}}
+</style>
+</head>
+<body>
+<header><nav><b><svg width="32" height="32" viewBox="0 0 36 36" aria-hidden="true"><rect width="36" height="36" rx="11" fill="#17335b"/><path d="M8 14h7l4-6v12l4-6h5" fill="none" stroke="#84efcb" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/><path d="M8 24h6m7 0h7" stroke="#ffb580" stroke-width="3" stroke-linecap="round"/></svg>Cue Relay</b><a href="index.html">Open the planner ↗</a></nav></header>
+<main>
+<div class="intro"><h1>Can a perfect score fail an audit?</h1><p>A scenery change adds a minute to the evening mic handoff. Compare the original rehearsal answer, a one-digit edit with a new citation, and a fresh search of the updated rules.</p></div>
+<div class="controls" role="group" aria-label="Evidence scenario">
+<button data-mode="original">1. Rehearsal</button><button data-mode="edited">2. Edit answer</button><button data-mode="updated">3. Update source</button>
+</div>
+<section class="board" aria-live="polite">
+<div class="stats">
+<div><span>Quiz score</span><strong id="score">…</strong></div>
+<div><span>Answer binding</span><strong id="binding">…</strong></div>
+<div><span>Source check</span><strong id="verdict">…</strong></div>
+</div>
+<p id="result"></p>
+</section>
+<div class="grid">
+<section class="panel"><h2>Evening · right to left</h2><p>June returns mic B at minute 8. When can Sami use it?</p>
+<div class="timeline"><label id="edition" for="source"></label><div class="track"><div id="source"></div></div><label for="answer">Submitted answer</label><div class="track"><div id="answer"></div></div></div>
+</section>
+<section class="panel"><h2>Three lookups</h2>
+<table><thead><tr><th>Call</th><th>Score</th><th>Source</th></tr></thead><tbody>
+<tr><td>Matinee</td><td id="grade0"></td><td id="match0"></td></tr>
+<tr><td>Evening</td><td id="grade1"></td><td id="match1"></td></tr>
+<tr><td>Midnight</td><td id="grade2"></td><td id="match2"></td></tr>
+</tbody></table><p>There is no midnight show. A correct answer abstains.</p></section>
+</div>
+<details><summary>Inspect the evening receipt and answer</summary><p class="small">The page replays the three local query receipts with Knolo. It compares the answer with the retrieved bytes and checks its v2 binding. The edit changes only the answer and its digest. The command-line experiment issues and verifies the new binding independently.</p><pre id="raw"></pre></details>
+<footer><span>Three synthetic questions · Local replay · No uploads</span><a href="https://github.com/haxzy-1/cue-relay/tree/main/experiment">Reproduce with the CLI ↗</a></footer>
+</main>
+<script>
+/*
+/*LICENSE*/
+*/
+'use strict'
+const sample=/*DATA*/;
+/*APP*/
+</script>
+</body>
+</html>

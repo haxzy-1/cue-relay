@@ -1,5 +1,7 @@
 # Three checks for an agent handoff
 
+**[Start with the one-digit edit](https://haxzy-1.github.io/cue-relay/audit.html)**. Select **Update source** and the score stays at 3/3 while the evidence changes. [Reproduce the comparison](experiment/README.md) with the evaluation proposal for [#5323](https://github.com/HiveForensics-AI/knolo-core/issues/5323). This uses Knolo’s staging branch. The original three examples below run independently.
+
 [Try the verifier without installing anything](https://haxzy-1.github.io/cue-relay/#replay). Select **Swap performances**. The receipt passes replay and fails the performance check. Select **Change a start time** to see a proposal fail after both evidence checks pass.
 
 [See the Windows and Linux test runs](https://github.com/haxzy-1/cue-relay/actions/workflows/replay.yml). These are project checks on the pinned contributions. Upstream CI is managed separately.

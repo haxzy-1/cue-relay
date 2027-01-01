@@ -67,5 +67,7 @@ jobs:
           node --test packages/cli/test/receipt.test.mjs packages/cli/test/receipt-io-hardening.test.mjs packages/cli/test/receipt-report.test.mjs packages/cli/test/receipt-journal.test.mjs
           cd ../..
           npm ci --ignore-scripts
+          node experiment/build.mjs .review/evaluation --check
+          node experiment/browser.mjs
           node review/parity.mjs .review/port
           node proof/select.mjs .review/port/packages/cli/bin/knolo.mjs

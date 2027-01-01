@@ -125,7 +125,7 @@ dialog .row{margin:14px 0}
 <div class="actions" id="trials" role="group" aria-label="Test a copy of this decision"><button id="original">Original</button><button id="swap">Swap performances</button><button id="trim">Remove a search hit</button><button id="editPlan">Change a start time</button></div></div>
 <p class="muted">Try a change on a copy. Can a valid receipt still give the wrong answer?</p>
 <ol id="stages" aria-live="polite"></ol>
-<p class="muted">Comparing both cards? <a href="receipts.html">Find the fewest receipt files ↗</a></p>
+<p class="muted"><a href="audit.html">Can a perfect score fail an audit? ↗</a> &nbsp; · &nbsp; Comparing both cards? <a href="receipts.html">Find the fewest receipt files ↗</a></p>
 </section>
 <details class="panel"><summary>Which rule did the planner use?</summary><div id="source"></div>
 <p>This file contains the Knolo image, two redacted receipts and a local verifier. For an independent MCP query and decision check, use the <a href="https://github.com/haxzy-1/cue-relay#verify-a-decision">agent instructions</a> with a trusted copy of the original sheet.</p></details>
