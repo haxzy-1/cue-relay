@@ -10,7 +10,7 @@ export function checkSizes(image,files){
 
 export function verifyFiles(image,files){
   checkSizes(image.byteLength,files.map(f=>f.byteLength))
-  const ranges=new Set()
+  const ranges=new Set(),queries=[]
   let first
   const candidates=files.map((raw,i)=>{
     const invalid=why=>Error('Receipt '+(i+1)+' · '+why)
@@ -26,22 +26,27 @@ export function verifyFiles(image,files){
     if(info.redactedCaller!==true)throw invalid('Use a caller-redacted export.')
     first??=info
     if(info.principal!==first.principal)throw invalid('Different principal. Keep readers separate.')
+    queries.push(bundle.receipt.query)
     const returned=bundle.receipt.returned
     for(const {objectId,start,end} of returned){
       if(end>start)ranges.add(objectId+':'+start+':'+end)
     }
     return {returned,bytes:raw.byteLength,bundleSha256:'sha256-'+sha256Hex(raw),redactedCaller:true}
   })
-  return {pack:{byteSha256:first.byteSha256,stateRoot:first.stateRoot},candidates,ranges:[...ranges]}
+  return {queries,pack:{byteSha256:first.byteSha256,stateRoot:first.stateRoot},candidates,ranges:[...ranges]}
 }
 
 // Use the same parser, complete-range test, solver and result shape as PR 5018.
 // Keep queries, local names, principals and excerpts out of the saved manifest.
-export function choose({pack,candidates},lines){
+export function choose({pack,candidates},lines,approved){
   if(!lines.length || lines.length>12)throw Error('Request 1–12 byte ranges.')
   const args=['input','--pack','local',...lines.flatMap(line=>['--span',line])]
   const {spans}=parseSelection(args)
-  const options=candidates.map(({returned,...meta})=>({...meta,mask:coverage(spans,returned)}))
+  // Zero the masks so the original input numbers survive withholding.
+  const options=candidates.map(({returned,bytes,bundleSha256,redactedCaller},i)=>({
+    bytes,bundleSha256,redactedCaller,
+    mask:approved && !approved.has(i)?0:coverage(spans,returned)
+  }))
   const best=minimumCover(options,spans.length)
   if(!best){
     const missing=spans.flatMap((s,i)=>options.some(o=>o.mask&(1<<i))?[]:[i+1])

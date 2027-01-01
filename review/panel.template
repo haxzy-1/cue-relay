@@ -60,6 +60,11 @@ ol{padding-left:22px}
 footer{margin:20px 0 42px}
 [hidden]{display:none!important}
 @media(max-width:720px){.grid{grid-template-columns:minmax(0,1fr)}.board,.panel{padding:15px}.intro{padding-top:18px}header a{font-size:12px}.brand{font-size:17px}}
+#inventory label{display:flex;align-items:center;gap:9px;line-height:1.25;cursor:pointer;overflow-wrap:anywhere}
+#inventory input{width:17px;height:17px;flex-shrink:0;accent-color:var(--blue)}
+#inventory details{margin:4px 0 10px 30px;color:var(--muted)}
+#inventory summary{font-size:13px}
+#inventory pre{max-height:112px;overflow:auto}
 </style>
 </head>
 <body>
@@ -69,7 +74,7 @@ footer{margin:20px 0 42px}
 <p class="muted">Find the fewest verified files that cover your requested passages. Ties favor fewer bytes, then earlier inputs.</p></div>
 <section class="panel">
 <div class="row"><h2>Compare the two shows</h2><div class="actions"><button id="pair">Separate searches</button><button id="joint">Add joint search</button></div></div>
-<p class="muted">A joint search puts both cards in one file. A decision about one show still needs the query for that performance.</p>
+<p class="muted">Uncheck the joint receipt below to keep that query private. A decision about one show still needs the query for that performance.</p>
 <details><summary>Use your own local files</summary>
 <p class="muted">One V5 image up to 16 MiB and 1–16 caller-redacted query bundles up to 512 KiB each. Files stay in this tab. Only open data you trust.</p>
 <div class="grid"><label>Knowledge image<input type="file" id="image"></label><label>Receipt bundles<input type="file" id="files" multiple accept=".json,application/json"></label></div></details>
@@ -86,7 +91,7 @@ footer{margin:20px 0 42px}
 <textarea id="spans" rows="6" maxlength="2000" spellcheck="false" autocapitalize="off"></textarea>
 <details><summary>All returned ranges</summary><pre id="available"></pre></details>
 </section>
-<section class="panel"><h2>Verified inputs</h2><ol id="inventory"></ol>
+<section class="panel"><h2>Which files can travel?</h2><p class="muted">Caller redaction leaves query text intact. Check only files you have reviewed for sharing. Sample inputs start checked. Local files start unchecked.</p><ol id="inventory"></ol>
 <p class="muted">Compare these values with the publisher’s trusted pins.</p>
 <p>SHA-256</p><code id="hash"></code><p>State root</p><code id="root"></code>
 </section>

@@ -53,6 +53,7 @@ jobs:
           cd ../..
           node proof/select.mjs .review/select/packages/cli/bin/knolo.mjs
           node review/parity.mjs .review/select
+          node review/batch.mjs .review/select
       - name: Get the Ax integration from PR 5136
         uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09
         with:

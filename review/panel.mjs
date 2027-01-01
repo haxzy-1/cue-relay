@@ -13,6 +13,9 @@ function reset(){
   generation++
   active?.terminate()
   verified=manifest=null
+  $('inventory').replaceChildren()
+  $('winner').replaceChildren()
+  $('available').textContent=$('spans').value=''
   $('save').disabled=true
   $('work').hidden=true
   $('progress').className='muted'
@@ -30,7 +33,10 @@ function solve(){
   $('weight').textContent=''
   try{
     const lines=$('spans').value.split(/\r?\n/).map(s=>s.trim()).filter(Boolean)
-    const result=choose(verified,lines)
+    const approved=new Set()
+    $('inventory').querySelectorAll('input').forEach((box,i)=>{if(box.checked)approved.add(i)})
+    if(!approved.size)throw Error('Choose the receipts you are willing to share below.')
+    const result=choose(verified,lines,approved)
     const n=result.selected.length,b=result.totalBytes
     $('count').textContent=n+' of '+names.length+' files'
     $('weight').textContent=fmt(b)+' receipt bytes · '+lines.length+(lines.length===1?' range':' ranges')+' covered'
@@ -42,7 +48,24 @@ function solve(){
     $('weight').textContent=error.message
   }
 }
-function start(image,files,labels){
+function inventory(sampleMode){
+  const entries=verified.candidates.map((item,i)=>{
+    const li=document.createElement('li'),label=document.createElement('label')
+    const box=document.createElement('input'),details=document.createElement('details')
+    const summary=document.createElement('summary'),query=document.createElement('pre')
+    box.type='checkbox'
+    box.checked=sampleMode
+    box.onchange=solve
+    label.append(box,names[i])
+    summary.textContent='Inspect query · '+fmt(item.bytes)+' bytes'
+    query.textContent=verified.queries[i]
+    details.append(summary,query)
+    li.append(label,details)
+    return li
+  })
+  $('inventory').replaceChildren(...entries)
+}
+function start(image,files,labels,sampleMode=false){
   const ticket=generation
   names=labels
   const url=URL.createObjectURL(new Blob([document.getElementById('engine').textContent],{type:'text/javascript'}))
@@ -62,7 +85,7 @@ function start(image,files,labels){
       $('work').hidden=false
       $('hash').textContent=verified.pack.byteSha256
       $('root').textContent=verified.pack.stateRoot
-      list($('inventory'),verified.candidates.map((f,i)=>names[i]+' · '+fmt(f.bytes)+' bytes · '+f.returned.length+' returned'))
+      inventory(sampleMode)
       $('available').textContent=verified.ranges.join('\n')||'No nonempty returned ranges.'
       $('spans').value=verified.ranges.length>12?'':verified.ranges.join('\n')
       solve()
@@ -77,7 +100,7 @@ function demo(includeBoth){
   const labels=['matinee','evening']
   if(includeBoth)labels.push('both')
   try{
-    start(decode(sample.image),labels.map(k=>decode(sample[k])),labels.map(k=>k+'.receipt.json'))
+    start(decode(sample.image),labels.map(k=>decode(sample[k])),labels.map(k=>k+'.receipt.json'),true)
   }catch(error){stop(error.message)}
 }
 $('pair').onclick=()=>demo(false)

@@ -37,3 +37,13 @@ test('limits apply before replay, including empty inputs',()=>{
     assert.throws(()=>checkSizes(n,sizes))
   }
 })
+
+test('withholding a valid joint search preserves the original file positions and excludes query text',()=>{
+  const data=verifyFiles(image,[files[0],files[2],files[1]])
+  assert.equal(data.queries[1],'prompt desk')
+  const separate=choose(data,data.ranges,new Set([0,2]))
+  assert.deepEqual(separate.selected.map(s=>s.input),[1,3])
+  assert.doesNotMatch(JSON.stringify(separate),/prompt desk|relaymatinee|relayevening/)
+  assert.throws(()=>choose(data,data.ranges,new Set([0])),/No single/)
+  assert.throws(()=>choose(data,data.ranges,new Set()),/No single/)
+})

@@ -6,7 +6,7 @@
 
 **[Can a perfect score fail an audit?](https://haxzy-1.github.io/cue-relay/audit.html)** · Change one digit in an answer and issue a new binding. Then update the actual source. Both score 3/3, but only one matches the returned passages. [Replay the experiment with Knolo](experiment/README.md).
 
-**[Review your own Knolo receipts](https://haxzy-1.github.io/cue-relay/receipts.html)** · Find the fewest files that cover the passages a reviewer needs. [Inputs, limits and CLI comparison](review/README.md).
+**[Review your own Knolo receipts](https://haxzy-1.github.io/cue-relay/receipts.html)** · Keep private queries out of the selection and find the fewest permitted files covering a reviewer’s request. [Inputs, limits and CLI comparison](review/README.md).
 
 All three pages run locally with no account, uploads or installation. For the Knolo challenge, [replay all three contributions](REVIEW.md) using the exact revisions tested.
 

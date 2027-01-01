@@ -1,6 +1,6 @@
 # Three checks for an agent handoff
 
-**[Start with the one-digit edit](https://haxzy-1.github.io/cue-relay/audit.html)**. Select **Update source** and the score stays at 3/3 while the evidence changes. [Reproduce the comparison](experiment/README.md) with the evaluation proposal for [#5323](https://github.com/HiveForensics-AI/knolo-core/issues/5323). This uses Knolo’s staging branch. The original three examples below run independently.
+**[Start with the one-digit edit](https://haxzy-1.github.io/cue-relay/audit.html)**. Select **Update source** and the score stays at 3/3 while the evidence changes. [Reproduce the comparison](experiment/README.md) with [PR #5477](https://github.com/HiveForensics-AI/knolo-core/pull/5477) for [#5323](https://github.com/HiveForensics-AI/knolo-core/issues/5323). This uses Knolo’s staging branch. The original three examples below run independently.
 
 [Try the verifier without installing anything](https://haxzy-1.github.io/cue-relay/#replay). Select **Swap performances**. The receipt passes replay and fails the performance check. Select **Change a start time** to see a proposal fail after both evidence checks pass.
 
@@ -23,7 +23,7 @@ The [checker](agent.mjs) also rejects a proposal made for the wrong microphone o
 
 ## Which receipts should travel? · Lane 1
 
-[Compare the receipts in your browser](https://haxzy-1.github.io/cue-relay/receipts.html). Try **Separate searches**, then **Add joint search**. You can also [use your own files](review/README.md).
+[Compare the receipts in your browser](https://haxzy-1.github.io/cue-relay/receipts.html). Try **Separate searches**, then **Add joint search**. Uncheck the combined receipt to withhold its query. [Reproduce this on a fresh batch export](review/README.md#from-a-full-audit-to-a-smaller-handoff). You can also [use your own files](review/README.md).
 
 For a comparison, a reviewer asks for both cards. [PR #5018](https://github.com/HiveForensics-AI/knolo-core/pull/5018) selects the fewest verified files that contain both requested byte ranges. The [replay script](proof/select.mjs) first gives it only the separate receipts, then adds a [third candidate](proof/both.receipt.json) from the caller-redacted search `prompt desk`.
 
