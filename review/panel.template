@@ -38,7 +38,9 @@ small,.muted,footer,details p{color:var(--muted);font-size:14px}
 main,.wrap{max-width:1080px}
 header a{font-size:14px;text-underline-offset:3px}
 .board{margin-top:18px}
-.board button{border:0;font-weight:700;background:var(--mint)}
+.board button{border:0;font-weight:700;background:var(--mint);color:#102b31}
+.board button:hover{background:#b5ffe6}
+.actions button[aria-pressed=true]{color:white;background:var(--blue);border-color:var(--blue)}
 .board .kicker{color:var(--mint)}
 .board h2{font-size:32px}
 .board ul{margin-bottom:0;padding-left:20px}
@@ -47,7 +49,7 @@ header a{font-size:14px;text-underline-offset:3px}
 .panel p,details{margin-top:9px}
 summary{cursor:pointer}
 textarea,code,pre{font:12px/1.65 ui-monospace,monospace;display:block;white-space:pre-wrap;overflow-wrap:anywhere}
-textarea{width:100%;border:1px solid #cad4e0;border-radius:8px;resize:vertical;margin-top:12px;padding:10px}
+textarea{width:100%;border:1px solid #cad4e0;border-radius:8px;resize:vertical;word-break:break-all;margin-top:12px;padding:10px}
 label{display:grid;gap:6px;font-weight:600;font-size:14px;min-width:0}
 input{width:100%;padding:7px;font-size:13px;font-weight:400}
 li,.error{overflow-wrap:anywhere}
@@ -61,13 +63,13 @@ footer{margin:20px 0 42px}
 </style>
 </head>
 <body>
-<header><div class="wrap row"><div class="brand">Cue Relay / Receipts</div><a href="./">Open the planner ↗</a></div></header>
+<header><div class="wrap row"><div class="brand">Cue Relay / Receipts</div><a href="index.html">Open the planner ↗</a></div></header>
 <main>
 <div class="intro"><h1>Which receipts should travel?</h1>
 <p class="muted">Find the fewest verified files that cover your requested passages. Ties favor fewer bytes, then earlier inputs.</p></div>
 <section class="panel">
-<div class="row"><h2>Compare the two shows</h2><div class="actions"><button id="pair">Separate searches</button><button id="joint" class="primary">Add joint search</button></div></div>
-<p class="muted">The same two cards can travel in one file. A decision about one show still needs the query for that performance.</p>
+<div class="row"><h2>Compare the two shows</h2><div class="actions"><button id="pair">Separate searches</button><button id="joint">Add joint search</button></div></div>
+<p class="muted">A joint search puts both cards in one file. A decision about one show still needs the query for that performance.</p>
 <details><summary>Use your own local files</summary>
 <p class="muted">One V5 image up to 16 MiB and 1–16 caller-redacted query bundles up to 512 KiB each. Files stay in this tab. Only open data you trust.</p>
 <div class="grid"><label>Knowledge image<input type="file" id="image"></label><label>Receipt bundles<input type="file" id="files" multiple accept=".json,application/json"></label></div></details>
@@ -80,7 +82,7 @@ footer{margin:20px 0 42px}
 </section>
 <div class="grid">
 <section class="panel"><h2><label for="spans" style="font-size:20px">Requested byte ranges</label></h2>
-<p class="muted">Edit or paste up to 12 ranges, one per line. Each line uses object ID, start and exclusive end. A single passage must cover it in full.</p>
+<p class="muted">Edit or paste up to 12 ranges, one per line. Use <strong>objectId:start:end</strong> with an exclusive end. A single passage must cover it in full.</p>
 <textarea id="spans" rows="6" maxlength="2000" spellcheck="false" autocapitalize="off"></textarea>
 <details><summary>All returned ranges</summary><pre id="available"></pre></details>
 </section>

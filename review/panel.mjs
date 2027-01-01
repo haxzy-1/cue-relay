@@ -9,6 +9,7 @@ const list=(node,items)=>node.replaceChildren(...items.map(text=>{
 const decode=b64=>Uint8Array.from(atob(b64),c=>c.charCodeAt(0))
 let active,verified,names,manifest,generation=0
 function reset(){
+  for(const id of ['pair','joint'])$(id).setAttribute('aria-pressed','false')
   generation++
   active?.terminate()
   verified=manifest=null
@@ -32,7 +33,7 @@ function solve(){
     const result=choose(verified,lines)
     const n=result.selected.length,b=result.totalBytes
     $('count').textContent=n+' of '+names.length+' files'
-    $('weight').textContent=fmt(b)+' receipt bytes · '+lines.length+' of '+lines.length+' ranges covered'
+    $('weight').textContent=fmt(b)+' receipt bytes · '+lines.length+(lines.length===1?' range':' ranges')+' covered'
     list($('winner'),result.selected.map(s=>'#'+s.input+' '+names[s.input-1]+' · covers '+s.covers.join(', ')))
     manifest=result
     $('save').disabled=false
@@ -71,6 +72,7 @@ function start(image,files,labels){
 }
 function demo(includeBoth){
   reset()
+  $(includeBoth?'joint':'pair').setAttribute('aria-pressed','true')
   $('image').value=$('files').value=''
   const labels=['matinee','evening']
   if(includeBoth)labels.push('both')
